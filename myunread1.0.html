@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MyUnread" />
+  <title>MyUnread - 無限社群收藏庫</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --theme-primary: #6366f1;
+      --theme-hover: #4f46e5;
+      --theme-soft: rgba(99, 102, 241, 0.25);
+      --theme-text: #a5b4fc;
+    }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    .bg-theme { background-color: var(--theme-primary); }
+    .bg-theme:hover { background-color: var(--theme-hover); }
+    .text-theme { color: var(--theme-text); }
+    .border-theme:focus { border-color: var(--theme-primary); }
+    .shadow-theme { box-shadow: 0 10px 15px -3px var(--theme-soft); }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    @keyframes reelMotion {
+      0% { transform: scale(1.03) translate3d(0%, 0%, 0); }
+      50% { transform: scale(1.13) translate3d(-2.5%, -2%, 0); }
+      100% { transform: scale(1.03) translate3d(0%, 0%, 0); }
+    }
+    @keyframes reelSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+      35% { opacity: 0.22; }
+      70% { opacity: 0.08; }
+      100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+    }
+    .animate-reel-motion {
+      animation: reelMotion 9s ease-in-out infinite;
+      will-change: transform;
+    }
+    .animate-reel-sweep {
+      animation: reelSweep 4.2s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .bento-nine-grid {
+      column-count: 2;
+      column-gap: 0.85rem;
+    }
+    @media (min-width: 768px) {
+      .bento-nine-grid {
+        column-count: 3;
+        column-gap: 1rem;
+      }
+    }
+    .bento-window {
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+      display: inline-block;
+      width: 100%;
+      margin-bottom: 0.9rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <div id="api-alert-toast" class="fixed top-16 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-[60] hidden">
+    <div class="bg-rose-950/95 border border-rose-500/70 text-rose-100 rounded-2xl p-3.5 shadow-2xl backdrop-blur-md flex items-start gap-3">
+      <span class="text-lg leading-none mt-0.5">🚨</span>
+      <div class="flex-1 min-w-0">
+        <div id="api-alert-title" class="text-xs font-bold text-rose-200">API 運作唔到</div>
+        <div id="api-alert-msg" class="text-xs text-rose-100/90 mt-0.5 break-words leading-relaxed"></div>
+      </div>
+      <button type="button" onclick="hideApiAlert()" class="text-rose-300 hover:text-white text-lg leading-none px-1">&times;</button>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold tracking-tight text-theme">MyUnread</span>
+        <span id="total-count" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0 則</span>
+        <span id="active-ai-badge" class="text-[10px] bg-slate-800/90 border border-slate-700 text-slate-400 px-2 py-0.5 rounded-full">本地規則（未用 API）</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openShareGuide()" class="text-xs bg-slate-800 hover:bg-slate-700 text-theme px-2.5 py-1.5 rounded-lg transition">
+          📲 iPhone 分享捷徑
+        </button>
+        <button onclick="openSettings()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+          ⚙️ 設定
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+    
+    <div class="flex gap-2">
+      <input type="text" id="search-input" oninput="renderPosts()" placeholder="搜尋標題、內容或連結..." 
+        class="flex-1 bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
+      <select id="status-filter" onchange="renderPosts()" 
+        class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none">
+        <option value="all">全部</option>
+        <option value="unread" selected>未讀</option>
+        <option value="read">已讀</option>
+      </select>
+    </div>
+
+    <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+    <div id="posts-list" class="bento-nine-grid"></div>
+
+  </main>
+
+  <button onclick="openModal()" 
+    class="fixed bottom-6 right-6 w-14 h-14 bg-theme active:scale-95 text-white rounded-full shadow-theme flex items-center justify-center text-3xl font-light transition z-40">
+    +
+  </button>
+
+  <!-- 📲 iPhone 分享捷徑說明 Modal -->
+  <div id="share-guide-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl my-8">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="text-base font-semibold text-white">📲 iPhone 撳「分享」送入 MyUnread</h2>
+        <button onclick="closeShareGuide()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <p class="text-slate-400">iOS 分享選單唔會自動收錄純網頁，用內置「捷徑」就可以喺 IG / Threads / YouTube 撳分享直接開入嚟：</p>
+        <ol class="list-decimal list-inside space-y-1.5 bg-slate-800/70 p-3 rounded-xl border border-slate-700/70">
+          <li>先將呢份 <code class="text-theme">index.html</code> 放上免費 HTTPS 網址（例如 GitHub Pages 或 Vercel）。</li>
+          <li>打開 iPhone 內置「<strong>捷徑</strong>」App → 撳右上角 <strong>+</strong> 建立新捷徑。</li>
+          <li>喺捷徑最頂撳名 → 開啟「<strong>在共享工作表中顯示</strong>」→ 接收「<strong>URL</strong>」同「<strong>文字</strong>」。</li>
+          <li>加入動作「<strong>在 Safari 中打開 URL</strong>」：
+            <div class="mt-1 p-2 rounded-lg bg-slate-950 text-[11px] text-emerald-300 break-all select-all">
+              https://你的網址/?url=【捷徑輸入】&amp;text=【捷徑輸入】
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeShareGuide()" class="bg-theme text-white px-4 py-2 rounded-xl text-xs font-medium">明白</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl my-8">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-white">收藏新帖文</h2>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">帖文連結 (URL) *</label>
+          <div class="flex gap-2">
+            <input type="url" id="post-url" oninput="handleUrlInput()" placeholder="貼上 Threads / IG / FB / YT 連結..." 
+              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
+            <button type="button" onclick="fetchUrlPreview()" class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-theme whitespace-nowrap">
+              🔄 抓取
+            </button>
+          </div>
+          <div id="duplicate-warning-banner" class="hidden mt-2 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs space-y-1">
+            <div class="font-semibold">⚠️ 發現可能重複收藏</div>
+            <div id="duplicate-warning-detail" class="text-[11px] text-amber-100/90 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <div id="modal-preview-box" class="hidden bg-slate-800/80 border border-slate-700 rounded-xl overflow-hidden">
+          <div id="modal-media-container" class="bg-slate-950"></div>
+          <div class="p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div id="preview-status" class="text-[11px] text-theme">正在讀取網頁預覽...</div>
+              <button type="button" id="modal-clip-toggle" onclick="togglePreviewClipMode()" class="hidden text-[10px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2 py-0.5 rounded-md">
+                ⏱️ 重點 35s
+              </button>
+            </div>
+            <div id="preview-title" class="text-xs font-semibold text-white line-clamp-2"></div>
+            <div id="preview-desc" class="text-[11px] text-slate-400 line-clamp-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs text-slate-300 font-medium">🖼️ 手動入圖（選檔、貼圖網址或直接 Ctrl+V）</label>
+            <button type="button" onclick="clearManualImage()" class="text-[11px] text-rose-400 hover:text-rose-300">清除圖片</button>
+          </div>
+          <div class="flex gap-2">
+            <label class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-slate-200 cursor-pointer whitespace-nowrap">
+              📁 揀相片
+              <input type="file" accept="image/*" onchange="handleManualImageFile(event)" class="hidden" />
+            </label>
+            <input type="url" id="manual-image-url" oninput="handleManualImageUrl()" placeholder="或貼上圖片網址 (https://...)" 
+              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none border-theme" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">補充內容 / 帖文內文（IG 受限時建議貼上重點或留空）</label>
+          <textarea id="post-note" rows="3" oninput="checkDuplicateLive()" placeholder="貼上帖文內文或重點，亦可留空自動生成..." 
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">分類（可揀現有分類或直接打字，留空則多要素綜合自動分類）</label>
+          <div class="flex gap-2">
+            <input type="text" id="post-category" list="category-datalist" placeholder="揀選或直接打字輸入分類..." 
+              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
+            <datalist id="category-datalist"></datalist>
+            <button type="button" onclick="document.getElementById('post-category').value = ''" 
+              class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-slate-300 whitespace-nowrap">
+              自動
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-sm font-medium transition">取消</button>
+        <button id="save-btn" onclick="savePost()" class="flex-1 bg-theme text-white py-2.5 rounded-xl text-sm font-medium transition">儲存收藏</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-5 shadow-2xl my-8">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="text-lg font-semibold text-white">⚙️ 系統設定</h2>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-medium text-slate-300">🎨 介面主題顏色</label>
+        <div class="grid grid-cols-6 gap-2 pt-1" id="color-picker-grid"></div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-medium text-slate-300">🏷️ 已加分類管理（可刪除唔要嘅分類）</label>
+          <span id="settings-cat-count" class="text-[11px] text-slate-400">0 個</span>
+        </div>
+        <div id="manage-categories-list" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 bg-slate-800/50 border border-slate-700/70 rounded-xl"></div>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-slate-800">
+        <label class="block text-xs font-medium text-slate-300">🤖 多語言標題與分類引擎</label>
+        <select id="setting-ai-provider" onchange="toggleAiFields()" 
+          class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme">
+          <option value="keyword">本地規則（唔用 API，免費）</option>
+          <option value="nl_api">Cloud NL API 實體打分類</option>
+          <option value="vertex">Google Gemini / Vertex AI（原生介面）</option>
+          <option value="groq">Groq API（Llama-3.3）</option>
+          <option value="deepseek">DeepSeek API</option>
+          <option value="openai">OpenAI / 自訂相容 API</option>
+        </select>
+
+        <div id="ai-key-box" class="hidden space-y-2">
+          <label class="block text-xs text-slate-400">API Key（只儲存喺你部機本地瀏覽器）</label>
+          <input type="password" id="setting-api-key" placeholder="貼上你嘅 API Key..." 
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
+        </div>
+
+        <div id="ai-endpoint-box" class="hidden space-y-2">
+          <label class="block text-xs text-slate-400">API Endpoint 網址</label>
+          <input type="url" id="setting-api-endpoint" placeholder="留空會使用預設端點..." 
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
+          <label id="ai-model-label" class="block text-xs text-slate-400">模型名稱 (Model Name)</label>
+          <input type="text" id="setting-api-model" placeholder="例如：gemini-3.1-flash-lite 或 gpt-4o-mini" 
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <label class="block text-xs font-medium text-slate-300">💾 資料管理</label>
+        <div class="flex gap-2">
+          <button onclick="exportData()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs transition">
+            ⬇️ 匯出 JSON 備份
+          </button>
+          <label class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs text-center cursor-pointer transition">
+            ⬆️ 匯入備份檔
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeSettings()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-sm font-medium transition">取消</button>
+        <button onclick="saveSettings()" class="flex-1 bg-theme text-white py-2.5 rounded-xl text-sm font-medium transition">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      indigo:  { name: '靛藍', primary: '#6366f1', hover: '#4f46e5', soft: 'rgba(99, 102, 241, 0.25)', text: '#a5b4fc' },
+      emerald: { name: '翠綠', primary: '#10b981', hover: '#059669', soft: 'rgba(16, 185, 129, 0.25)', text: '#6ee7b7' },
+      rose:    { name: '玫瑰', primary: '#f43f5e', hover: '#e11d48', soft: 'rgba(244, 63, 94, 0.25)',  text: '#fda4af' },
+      amber:   { name: '琥珀', primary: '#f59e0b', hover: '#d97706', soft: 'rgba(245, 158, 11, 0.25)', text: '#fcd34d' },
+      violet:  { name: '紫羅蘭', primary: '#8b5cf6', hover: '#7c3aed', soft: 'rgba(139, 92, 246, 0.25)', text: '#c4b5fd' },
+      slate:   { name: '極簡白', primary: '#64748b', hover: '#475569', soft: 'rgba(100, 116, 139, 0.25)', text: '#e2e8f0' }
+    };
+
+    const TRAVEL_PLACES = [
+      '日本', '東京', '大阪', '京都', '北海道', '福岡', '沖繩', '名古屋', '奈良', '神戶', '札幌', '東北', '九州', '四國', '箱根', '富士山',
+      '台灣', '台北', '台中', '台南', '高雄', '墾丁', '花蓮', '九份', '阿里山',
+      '韓國', '首爾', '釜山', '濟州', '明洞', '弘大',
+      '泰國', '曼谷', '清邁', '布吉', '芭堤雅', '蘇梅',
+      '中國', '內地', '新疆', '北京', '上海', '廣州', '深圳', '成都', '重慶', '西安', '雲南', '麗江', '西藏', '桂林', '杭州', '蘇州', '廈門',
+      '新加坡', '馬來西亞', '吉隆坡', '檳城', '越南', '峴港', '胡志明', '河內', '澳門',
+      '英國', '倫敦', '法國', '巴黎', '瑞士', '意大利', '羅馬', '冰島', '土耳其', '澳洲', '悉尼', '墨爾本', '紐西蘭', '美國', '加拿大',
+      'japan', 'tokyo', 'osaka', 'kyoto', 'hokkaido', 'fukuoka', 'okinawa', 'taiwan', 'taipei', 'korea', 'seoul', 'busan', 'thailand', 'bangkok', 'xinjiang', 'iceland', 'london', 'paris',
+      '沖縄', '台湾', '韓国', 'ソウル', '釜山', 'タイ', 'バンコク', '旅行', '観光', 'ホテル', '飛行機',
+      '일본', '도쿄', '오사카', '교토', '홋카이도', '후쿠오카', '오키나와', '대만', '타이베이', '태국', '방콕', '여행', '관광', '호텔', '비행기',
+      'ญี่ปุ่น', 'โตเกียว', 'โอซาก้า', 'เกียวโต', 'ไต้หวัน', 'เกาหลี', 'โซล', 'เที่ยว', 'ที่พัก', 'โรงแรม', 'ตั๋วเครื่องบิน'
+    ];
+
+    const CATEGORY_RULES = [
+      {
+        category: '旅遊',
+        priority: 100,
+        keywords: [
+          '機票', '酒店', '行程', '旅遊', '景點', '自由行', '住宿', '機場', '打卡點', '民宿', '自駕', 'jr pass', 'pass', '車站', '火車', '渡輪', '手信', '入境', '簽證',
+          'travel', 'trip', 'itinerary', 'flight', 'hotel', 'resort', 'sightseeing', 'vacation', 'airport', 'station', 'hostel',
+          '旅行', '観光', 'ホテル', '飛行機', '旅程', 'スポット', '温泉', 'お土産', '切符', '宿',
+          '여행', '관광', '호텔', '항공', '숙소', '일정', '맛집투어', '기차', '온천',
+          'เที่ยว', 'ท่องเที่ยว', 'โรงแรม', 'ที่พัก', 'บิน', 'คาเฟ่เที่ยว', 'สนามบิน',
+          ...TRAVEL_PLACES
+        ],
+        contextSignals: ['天數', '日遊', '幾日幾夜', '必去', '路線', '交通', 'day 1', 'day 2', '泊', 'check in', 'check-in']
+      },
+      {
+        category: '運動/拉伸',
+        priority: 95,
+        keywords: [
+          '拉伸', '伸展', '拉筋', '放鬆', '筋膜', '滾筒', 'foam roller', '熱身', '收操', '訓練', '重訓', '力量訓練', '核心', '深蹲', '硬拉', '臥推', '引體向上', '有氧', '跑步', '慢跑', '爬山', '行山', '瑜珈', '普拉提', '體態', '姿勢', '肩頸', '腰背', '髖關節', '膝蓋', '肌肉', '蛋白粉', '增肌', '減脂', '運動',
+          'stretch', 'stretching', 'mobility', 'warm up', 'cooldown', 'workout', 'fitness', 'squat', 'deadlift', 'bench press', 'pull up', 'cardio', 'running', 'jogging', 'hiking', 'yoga', 'pilates', 'posture', 'protein', 'muscle', 'fat loss', 'gym',
+          'ストレッチ', '筋膜リリース', 'フォームローラー', '筋トレ', 'ジム', 'トレーニング', 'プロテイン', 'ダイエット', 'ランニング', 'ウォーキング', 'ヨガ', 'ピラティス', '姿勢', '肩こり', '腰痛',
+          '스트레칭', '폼롤러', '근막이완', '헬스', '운동', '근력', '다이어트', '단백질', '러닝', '등산', '요가', '필라테스', '자세교정',
+          'ยืดกล้ามเนื้อ', 'ยืดเหยียด', 'ออกกำลังกาย', 'ฟิตเนส', 'เวท', 'ลดน้ำหนัก', 'โปรตีน', 'วิ่ง', 'โยคะ', 'สุขภาพ'
+        ],
+        contextSignals: ['組', '下', '秒', '分鐘', ' reps', ' sets', '痠痛', '緊繃', '僵硬', '柔軟度', '關節']
+      },
+      {
+        category: '購物',
+        priority: 90,
+        keywords: [
+          '購物', '買', '入手', '剁手', '敗家', '折扣', '特價', '減價', '優惠', '優惠碼', 'promo', 'code', 'coupon', 'sale', 'clearance', '團購', '代購', '網購', '下單', '結帳', 'cart', 'checkout', '現貨', '補貨', '款式', '尺碼', '配色', '限定', '聯乘', 'collab',
+          'shopping', 'buy', 'bought', 'purchase', 'haul', 'deal', 'deals', 'discount', 'shop', 'store', 'order', 'size', 'colorway', 'limited edition',
+          '買い物', '購入', 'セール', '割引', 'クーポン', '通販', 'プチプラ', '限定', 'コラボ', '新作', '在庫', 'サイズ',
+          '쇼핑', '구매', '세일', '할인', '쿠폰', '직구', '장바구니', '한정판', '콜라보', '신상', '사이즈',
+          'ช้อปปิ้ง', 'ซื้อ', 'ลดราคา', 'โปรโมชั่น', 'โค้ดส่วนลด', 'พรีออเดอร์', 'ไซส์'
+        ],
+        contextSignals: ['hk$', 'us$', 'nt$', 'rmb', '¥', '$', '價錢', '價格', '幾錢', '免運', '運費', '官網', '門市']
+      },
+      {
+        category: '美食',
+        priority: 80,
+        keywords: [
+          '餐廳', '好食', 'cafe', '咖啡店', '拉麵', '美食', '食評', '放題', '火鍋', '甜品', '居酒屋', '和牛', '燒肉', '茶記', '食店', '宵夜', '壽司', '蛋糕', '麵包', '飲茶', '點心', '丼飯', '咖喱', '意粉', 'pizza', '漢堡', '炸雞', '手搖', '珍珠奶茶',
+          'food', 'restaurant', 'coffee', 'ramen', 'sushi', 'dessert', 'bakery', 'brunch', 'dining', 'recipe', 'cafe', 'bistro', 'bar',
+          'グルメ', 'ラーメン', 'カフェ', '料理', '寿司', '焼肉', '居酒屋', 'スイーツ', 'パン', '定食', '丼', 'カレー',
+          '맛집', '음식', '카페', '라멘', '초밥', '고기', '디저트', '베이커리', '식당', '분식', '치킨',
+          'อาหาร', 'อร่อย', 'ร้านอาหาร', 'คาเฟ่', 'ขนม', 'ก๋วยเตี๋ยว', 'ชาบู', 'หมูกระทะ'
+        ],
+        contextSignals: ['排隊', '訂位', 'menu', '餐牌', '人均', '口感', '味道', '鮮甜', '濃郁', '脆']
+      },
+      {
+        category: '寵物',
+        priority: 80,
+        keywords: [
+          '貓', '狗', '罐罐', '驅蟲', '獸醫', '主子', '毛孩', 'kitten', 'puppy', '寵物', '貓糧', '貓砂', '貓草', '貓抓板', '主食罐', '副食罐', '凍乾', '貓背包', '外出籠',
+          'cat', 'cats', 'dog', 'dogs', 'pet', 'pets', 'vet', 'meow', 'bark', 'feline', 'canine',
+          '猫', 'ねこ', '犬', 'いぬ', 'ペット', '動物病院', 'キャットフード', 'にゃんこ', 'わんこ',
+          '고양이', '강아지', '반려동물', '펫', '사료', '간식', '수의사', '냥이', '멍멍이',
+          'แมว', 'หมา', 'สุนัข', 'สัตว์เลี้ยง', 'อาหารแมว', 'อาหารหมา'
+        ],
+        contextSignals: ['主食', '副食', '化毛', '跳蚤', '牛磺酸', '貓咪', '狗狗']
+      },
+      {
+        category: '攝影/靈感',
+        priority: 82,
+        keywords: [
+          '攝影', '相機', '傻瓜機', '菲林機', '菲林', '底片', '人像', '構圖', '調色', 'lightroom', '鏡頭', '設計', '靈感', 'wallpaper', '微距', '打燈', '光圈', '快門', 'ccd',
+          '自動對焦', '自動測光', '閃光燈', '全自動', '定焦', '變焦', '測光', '對焦', 'iso', '焦段', 'raw', 'presets',
+          'photo', 'photography', 'camera', 'lens', 'portrait', 'color grading', 'design', 'aesthetic', 'film', 'autofocus', 'exposure', 'flash', 'aperture', 'shutter',
+          '写真', 'カメラ', '撮影', 'レンズ', '現像', 'フィルム', 'デザイン', '構図', 'オートフォーカス', '露出', 'ストロボ', '作例',
+          '사진', '카메라', '촬영', '렌즈', '보정', '필름', '디자인', '감성', '자동초점', '노출', '플래시',
+          'ถ่ายภาพ', 'กล้อง', 'เลนส์', 'แต่งรูป', 'ฟิล์ม', 'ออกแบบ'
+        ],
+        contextSignals: ['mm', 'f/', 'f1.', 'f2.', 'f2.8', 'f3.5', 'f4', '樣張', '參數', '色調', '氛圍']
+      },
+      {
+        category: '生活好物',
+        priority: 72,
+        keywords: [
+          '開箱', '好物', '平靚正', '收納', '家電', 'amazon', '淘寶', 'ikea', '吸塵機', '抽濕機', '洗衣機', '好用推薦', '穿搭', '服裝', '飾物', '波鞋', '球鞋', '鞋', '背包', '耳機', '喇叭',
+          'unboxing', 'haul', 'gadget', 'gadgets', 'home appliance', 'organizer', 'unisex', 'fashion', 'outfit', 'sneakers', 'shoes', 'headphones',
+          '開封', 'レビュー', 'おすすめ', '家電', '収納', '便利グッズ', 'ユニセックス', 'ファッション', 'コーデ', 'スニーカー', '靴',
+          '언박싱', '리뷰', '추천템', '꿀템', '가전', '수납', '유니섹스', '패션', '운동화', '신발',
+          'รีวิว', 'แกะกล่อง', 'ของใช้', 'เครื่องใช้ไฟฟ้า', 'รองเท้า'
+        ],
+        contextSignals: ['實測', '耐用', '靜音', '無線', '充電', '規格', '型號']
+      },
+      {
+        category: '學習/知識',
+        priority: 70,
+        keywords: [
+          '教學', '攻略', '技巧', '筆記', 'ai', '程式', '英文', '理財', '書單', '懶人包', '工具', '方法', '科普', '分析', '原理', '重點', '思維', '效率',
+          'tutorial', 'guide', 'tips', 'notes', 'coding', 'programming', 'finance', 'book', 'books', 'how to', 'explain', 'workflow',
+          '解説', 'やり方', 'コツ', '勉強', 'ノート', 'プログラミング', '資産運用', '本', 'まとめ',
+          '강의', '튜토리얼', '팁', '노트', '공부', '프로그래밍', '재테크', '책', '요약',
+          'สอน', 'วิธีทำ', 'เทคนิค', 'สรุป', 'เรียน', 'การเงิน', 'หนังสือ'
+        ],
+        contextSignals: ['步驟', '原理', '概念', '教學', '課程', '閱讀']
+      },
+      {
+        category: '影視/動漫',
+        priority: 70,
+        keywords: [
+          '電影', '劇集', '動漫', '動畫', 'netflix', '影評', '結局', '角色', '音樂', '歌單', '演唱會', '漫畫', '聲優', '新番', '票房',
+          'movie', 'movies', 'film', 'series', 'anime', 'manga', 'music', 'song', 'concert', 'review', 'ost', 'trailer',
+          '映画', 'アニメ', 'ドラマ', '音楽', '曲', 'ライブ', '感想', '考察', '漫画', '声優',
+          '영화', '애니', '드라마', '음악', '노래', '콘서트', '리뷰', '웹툰',
+          'หนัง', 'ซีรีส์', 'อนิเมะ', 'เพลง', 'คอนเสิร์ต', 'รีวิวหนัง'
+        ],
+        contextSignals: ['第1季', '第2季', 'season', 'ep', 'episode', '導演', '主演', '劇透']
+      }
+    ];
+
+    const ALL_DOMAIN_KEYWORDS = CATEGORY_RULES.flatMap(r => r.keywords);
+
+    const SOCIAL_NOISE_TOKENS = new Set([
+      'cm', 'dm', 'pm', 'thanks', 'thank', 'thx', 'ty', 'pls', 'plz',
+      'checking', 'check', 'ユニセックス',
+      'like', 'likes', 'comment', 'comments', 'reply', 'replies', 'share', 'save', 'follow', 'following', 'followers',
+      'bio', 'link', 'login', 'log in', 'sign up', 'instagram', 'ig', 'threads', 'facebook', 'fb',
+      'the', 'and', 'for', 'with', 'from', 'this', 'that', 'post', 'reel', 'reels', 'shorts', 'video',
+      '留言', '回覆', '感謝', '謝謝', '多謝', '登入', '註冊', '追蹤', '讚好', '收藏', '分享'
+    ]);
+
+    const STOP_WORDS = new Set([
+      '今天', '今日', '分享', '推薦', '大家', '可以', '一個', '這個', '那個', '真的',
+      '超級', '非常', '已經', '沒有', '如果', '時候', '地方', '看到', '覺得', '原來',
+      '其實', '不過', '而且', '所以', '但是', '因為', '然後', '就是', '只有', '一定',
+      '最新', '必去', '必食', '必買', '攻略', '教學', '整理', '合集', '影片', '帖文',
+      '唔該', '係咪', '點樣', '咁樣', '呢個', '嗰個', '啲嘢', '好似', '應該', '而家',
+      '未分類', '冇分類', '精選', '記錄', '日常', '生活', '感受', '想法', '問題', '答案',
+      '庫存', '現貨', '全新', '二手', '過期',
+      ...SOCIAL_NOISE_TOKENS
+    ]);
+
+    let posts = JSON.parse(localStorage.getItem('myunread_posts') || '[]');
+    let categories = JSON.parse(localStorage.getItem('myunread_categories') || '[]');
+    let appSettings = JSON.parse(localStorage.getItem('myunread_settings') || JSON.stringify({
+      theme: 'indigo',
+      aiProvider: 'keyword',
+      apiKey: '',
+      apiEndpoint: '',
+      apiModel: ''
+    }));
+    let currentCategory = 'ALL';
+    let currentFetchedMeta = { title: '', description: '', image: '', video: '', ytId: '', clipStart: 10, clipEnd: 45, imgBlocked: false };
+    let manualImageData = '';
+    let previewClipOnly = true;
+    let postClipStates = {};
+    let urlDebounceTimer = null;
+    let alertTimer = null;
+
+    function init() {
+      applyTheme(appSettings.theme);
+      updateAiBadge();
+      renderCategoryDatalist();
+      renderCategoryTabs();
+      renderPosts();
+      checkUrlParams();
+
+      document.addEventListener('paste', (e) => {
+        const modal = document.getElementById('add-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              compressImageFileToDataUrl(file).then(dataUrl => {
+                manualImageData = dataUrl;
+                document.getElementById('manual-image-url').value = '';
+                refreshModalPreviewMedia();
+              });
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    function openShareGuide() {
+      document.getElementById('share-guide-modal').classList.remove('hidden');
+      document.getElementById('share-guide-modal').classList.add('flex');
+    }
+
+    function closeShareGuide() {
+      document.getElementById('share-guide-modal').classList.add('hidden');
+      document.getElementById('share-guide-modal').classList.remove('flex');
+    }
+
+    function extractYouTubeId(url) {
+      const m = (url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function extractTimeSeconds(url) {
+      const m = (url || '').match(/[?&](?:t|start)=(\d+)/);
+      return m ? Math.max(0, parseInt(m[1], 10)) : 10;
+    }
+
+    function isDirectVideoUrl(url) {
+      return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test((url || '').trim());
+    }
+
+    function isShortVideoPlatformUrl(url) {
+      const u = (url || '').toLowerCase();
+      return u.includes('instagram.com') || u.includes('threads.net') || u.includes('threads.com') || u.includes('facebook.com') || u.includes('fb.watch') || u.includes('tiktok.com');
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleManualImageFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        manualImageData = await compressImageFileToDataUrl(file);
+        document.getElementById('manual-image-url').value = '';
+        refreshModalPreviewMedia();
+      } catch (_) {
+        alert('讀取相片失敗，請改用其他相片或圖片網址。');
+      }
+    }
+
+    function handleManualImageUrl() {
+      const val = document.getElementById('manual-image-url').value.trim();
+      manualImageData = val;
+      refreshModalPreviewMedia();
+    }
+
+    function clearManualImage() {
+      manualImageData = '';
+      document.getElementById('manual-image-url').value = '';
+      refreshModalPreviewMedia();
+    }
+
+    function getActiveImageSource() {
+      return manualImageData || currentFetchedMeta.image || '';
+    }
+
+    function togglePreviewClipMode() {
+      previewClipOnly = !previewClipOnly;
+      const btn = document.getElementById('modal-clip-toggle');
+      if (btn) {
+        btn.textContent = previewClipOnly ? '⏱️ 重點 35s' : '🎬 完整播';
+      }
+      refreshModalPreviewMedia();
+    }
+
+    function buildMediaMarkup({ url, image, video, ytId, clipStart = 10, clipEnd = 45, clipOnly = true, isCard = false, postId = null }) {
+      const startSec = Number.isFinite(clipStart) ? clipStart : 10;
+      const endSec = Number.isFinite(clipEnd) ? clipEnd : startSec + 35;
+
+      if (ytId) {
+        const params = clipOnly
+          ? `start=${startSec}&end=${endSec}&rel=0`
+          : `start=${startSec}&rel=0`;
+        const toggleBtn = isCard && postId !== null
+          ? `<button type="button" onclick="togglePostClipMode(${postId})" class="bg-black/75 hover:bg-black text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm">${clipOnly ? '⏱️ 重點 35s' : '🎬 完整播'}</button>`
+          : '';
+        return `
+          <div class="relative aspect-video w-full bg-black">
+            <iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}?${params}" class="w-full h-full" ${isCard ? 'loading="lazy"' : ''}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            ${toggleBtn ? `<div class="absolute top-2 right-2">${toggleBtn}</div>` : ''}
+          </div>
+        `;
+      }
+
+      if (video) {
+        const vidId = isCard && postId !== null ? `card-vid-${postId}` : 'modal-preview-vid';
+        const toggleBtn = isCard && postId !== null
+          ? `<button type="button" onclick="togglePostClipMode(${postId})" class="bg-black/75 hover:bg-black text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm">${clipOnly ? '⏱️ 重點 35s' : '🎬 完整播'}</button>`
+          : '';
+        return `
+          <div class="relative bg-black">
+            <video id="${vidId}" src="${escapeHtml(video)}" poster="${escapeHtml(image || '')}" controls muted autoplay playsinline ${isCard ? 'preload="metadata"' : ''}
+              data-clip-only="${clipOnly ? '1' : '0'}" data-clip-start="${startSec}" data-clip-end="${endSec}"
+              ontimeupdate="handleClipTimeUpdate(this)"
+              class="w-full ${isCard ? 'max-h-56' : 'max-h-52'} bg-black object-contain"></video>
+            ${toggleBtn ? `<div class="absolute top-2 right-2">${toggleBtn}</div>` : ''}
+          </div>
+        `;
+      }
+
+      if (isShortVideoPlatformUrl(url) || image) {
+        const bgStyle = image
+          ? `background-image: url('${escapeHtml(image).replace(/'/g, "%27")}'); background-size: cover; background-position: center;`
+          : `background: radial-gradient(circle at 25% 25%, rgba(99,102,241,0.45), rgba(15,23,42,0.95) 65%), linear-gradient(135deg, #1e1b4b, #0f172a 60%, #311042);`;
+        return `
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="block relative h-44 w-full overflow-hidden bg-slate-950 group">
+            <div class="absolute inset-0 animate-reel-motion" style="${bgStyle}"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+            <div class="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-reel-sweep pointer-events-none"></div>
+            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/90">
+              <span class="inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+                動態預覽 · 重點片段
+              </span>
+              <span class="bg-black/65 px-2 py-0.5 rounded-full backdrop-blur-sm group-hover:underline">開原帖睇片 ↗</span>
+            </div>
+          </a>
+        `;
+      }
+
+      return '';
+    }
+
+    function handleClipTimeUpdate(videoEl) {
+      if (!videoEl || videoEl.dataset.clipOnly !== '1') return;
+      const startSec = parseFloat(videoEl.dataset.clipStart || '10');
+      const endSec = parseFloat(videoEl.dataset.clipEnd || '45');
+      if (videoEl.currentTime < startSec) {
+        videoEl.currentTime = startSec;
+      } else if (videoEl.currentTime >= endSec) {
+        videoEl.currentTime = startSec;
+      }
+    }
+
+    function togglePostClipMode(postId) {
+      postClipStates[postId] = !(postClipStates[postId] ?? true);
+      renderPosts();
+    }
+
+    function refreshModalPreviewMedia() {
+      const box = document.getElementById('modal-preview-box');
+      const mediaContainer = document.getElementById('modal-media-container');
+      const clipToggle = document.getElementById('modal-clip-toggle');
+      const url = document.getElementById('post-url').value.trim();
+      const ytId = currentFetchedMeta.ytId || extractYouTubeId(url);
+      const directVideo = currentFetchedMeta.video || (isDirectVideoUrl(url) ? url : '');
+      const activeImg = getActiveImageSource();
+      const hasVideo = Boolean(ytId || directVideo);
+
+      if (clipToggle) {
+        clipToggle.classList.toggle('hidden', !hasVideo);
+        clipToggle.textContent = previewClipOnly ? '⏱️ 重點 35s' : '🎬 完整播';
+      }
+
+      const hasAnyContent = Boolean(
+        ytId || directVideo || activeImg || isShortVideoPlatformUrl(url) ||
+        currentFetchedMeta.title || currentFetchedMeta.description ||
+        (url && url.startsWith('http'))
+      );
+
+      if (!hasAnyContent) {
+        box.classList.add('hidden');
+        mediaContainer.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      mediaContainer.innerHTML = buildMediaMarkup({
+        url,
+        image: activeImg,
+        video: directVideo,
+        ytId,
+        clipStart: currentFetchedMeta.clipStart,
+        clipEnd: currentFetchedMeta.clipEnd,
+        clipOnly: previewClipOnly,
+        isCard: false
+      });
+    }
+
+    function showApiAlert(title, message) {
+      const toast = document.getElementById('api-alert-toast');
+      document.getElementById('api-alert-title').textContent = title || 'API 運作唔到';
+      document.getElementById('api-alert-msg').textContent = message || '外部介面暫時無法連線或回傳錯誤。';
+      toast.classList.remove('hidden');
+      clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => {
+        hideApiAlert();
+      }, 6500);
+    }
+
+    function hideApiAlert() {
+      document.getElementById('api-alert-toast').classList.add('hidden');
+    }
+
+    function applyTheme(themeKey) {
+      const t = THEMES[themeKey] || THEMES.indigo;
+      document.documentElement.style.setProperty('--theme-primary', t.primary);
+      document.documentElement.style.setProperty('--theme-hover', t.hover);
+      document.documentElement.style.setProperty('--theme-soft', t.soft);
+      document.documentElement.style.setProperty('--theme-text', t.text);
+    }
+
+    function updateAiBadge(overrideText = '') {
+      if (overrideText) {
+        document.getElementById('active-ai-badge').textContent = overrideText;
+        return;
+      }
+      const labels = {
+        keyword: '本地規則（未用 API）',
+        nl_api: 'API: Cloud NL',
+        vertex: 'API: Gemini',
+        groq: 'API: Groq',
+        deepseek: 'API: DeepSeek',
+        openai: 'API: 自訂'
+      };
+      document.getElementById('active-ai-badge').textContent = labels[appSettings.aiProvider] || '本地規則（未用 API）';
+    }
+
+    function cleanSeparatorEdges(str) {
+      return (str || '')
+        .replace(/^[\s・·•/\\|、，,]+|[\s・·•/\\|、，,]+$/g, '')
+        .trim();
+    }
+
+    function isCameraSpecToken(str) {
+      return /^(?:\d{2,3}(?:-\d{2,3})?\s*mm(?:\s*(?:f\/?|F)\d+(?:\.\d+)?)?|(?:f\/?|F)\d+(?:\.\d+)?|ISO\s*\d+)$/i.test((str || '').trim());
+    }
+
+    function sanitizeMetaText(raw) {
+      const s = (raw || '').trim();
+      if (!s) return '';
+      const lower = s.toLowerCase();
+      const loginPatterns = [
+        'log in to instagram',
+        'create an account or log in',
+        'see photos, videos and more',
+        'instagram • ',
+        'log in or sign up'
+      ];
+      if (loginPatterns.some(pat => lower.includes(pat))) {
+        return '';
+      }
+      if (SOCIAL_NOISE_TOKENS.has(lower)) {
+        return '';
+      }
+      return cleanSeparatorEdges(s);
+    }
+
+    function isNoiseToken(token) {
+      const clean = cleanSeparatorEdges(token);
+      if (!clean) return true;
+      const lower = clean.toLowerCase();
+      return STOP_WORDS.has(clean) || STOP_WORDS.has(lower) || SOCIAL_NOISE_TOKENS.has(lower);
+    }
+
+    function extractProductName(text) {
+      const cleaned = sanitizeMetaText(text);
+      if (!cleaned) return '';
+
+      const namedModels = [];
+      const specs = [];
+      const cnProducts = [];
+
+      const addUnique = (arr, val) => {
+        const v = cleanSeparatorEdges(val);
+        if (!v || v.length < 2 || isNoiseToken(v)) return;
+        if (!arr.some(item => item.toLowerCase() === v.toLowerCase())) {
+          arr.push(v);
+        }
+      };
+
+      const directBrandModelRegex = /(?:^|[^A-Za-z0-9])([A-Z][a-zA-Z]{1,18})\s+([A-Za-z]{1,6}[-_]?\d{1,5}[A-Za-z0-9-]*|\d{1,4}[A-Za-z]{1,4})(?=$|[^A-Za-z0-9-])/g;
+      let dbm;
+      while ((dbm = directBrandModelRegex.exec(cleaned)) !== null) {
+        const fullName = `${dbm[1]} ${dbm[2]}`;
+        if (!isNoiseToken(dbm[1]) && !isNoiseToken(dbm[2]) && !isCameraSpecToken(fullName)) {
+          addUnique(namedModels, fullName);
+        }
+      }
+
+      const brandModelRegex = /(?:^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.&+-]{1,16}(?:\s+[A-Za-z0-9#+-]{1,14}){1,2})(?=$|[^A-Za-z0-9-])/g;
+      let bm;
+      while ((bm = brandModelRegex.exec(cleaned)) !== null) {
+        const cand = bm[1].trim();
+        if (isCameraSpecToken(cand)) continue;
+        if (/\d/.test(cand) || /(?:^|[^A-Za-z])(pro|max|plus|ultra|mini|air|lite|neo|mark|ii|iii|iv|gt|rs|xr)(?=$|[^A-Za-z])/i.test(cand)) {
+          const words = cand.split(/\s+/);
+          if (!words.every(w => isNoiseToken(w) || isCameraSpecToken(w))) {
+            addUnique(namedModels, cand);
+          }
+        }
+      }
+
+      const specRegex = /(?:^|[^A-Za-z0-9])(\d{2,3}(?:-\d{2,3})?\s*mm(?:\s*(?:f\/?|F)\d+(?:\.\d+)?)?|(?:f\/?|F)\d+(?:\.\d+)?)(?=$|[^A-Za-z0-9.])/g;
+      let sm;
+      while ((sm = specRegex.exec(cleaned)) !== null) {
+        addUnique(specs, sm[1].replace(/\s+/g, ' '));
+      }
+
+      const cnProductRegex = /(?:菲林相機|傻瓜機|相機|鏡頭|耳機|喇叭|鍵盤|滑鼠|手機|平板|吸塵機|抽濕機|洗衣機|咖啡機|跑鞋|球鞋|波鞋|外套|衛衣|瑜伽墊|滾筒|筋膜槍|保溫瓶|保溫杯)/g;
+      let cm;
+      while ((cm = cnProductRegex.exec(cleaned)) !== null) {
+        const prod = cleanSeparatorEdges(cm[0]);
+        if (prod && !STOP_WORDS.has(prod) && !isNoiseToken(prod)) {
+          addUnique(cnProducts, prod);
+        }
+      }
+
+      if (namedModels.length > 0 && cnProducts.length > 0) {
+        return `${namedModels[0]}・${cnProducts[0]}`;
+      }
+      if (namedModels.length > 0 && specs.length > 0) {
+        return `${namedModels[0]}（${specs[0]}）`;
+      }
+      if (namedModels.length > 0) {
+        return namedModels[0];
+      }
+      if (cnProducts.length > 0 && specs.length > 0) {
+        return `${cnProducts[0]}（${specs[0]}）`;
+      }
+      if (cnProducts.length > 0) {
+        return cnProducts[0];
+      }
+      if (specs.length > 0) {
+        return specs[0];
+      }
+      return '';
+    }
+
+    function extractKeywordsForTitle(text) {
+      const cleaned = sanitizeMetaText(text)
+        .replace(/https?:\/\/[^\s]+/g, ' ')
+        .replace(/on Instagram:?\s*/gi, ' ')
+        .replace(/\(@[^)]+\)\s*•\s*Threads.*/gi, ' ')
+        .replace(/-\s*YouTube$/gi, ' ')
+        .trim();
+
+      if (!cleaned || cleaned.length < 2) return '';
+
+      const productName = extractProductName(cleaned);
+      if (productName) {
+        return cleanSeparatorEdges(productName);
+      }
+
+      const scores = new Map();
+      const displayForms = new Map();
+      let strongHits = 0;
+
+      function addScore(rawToken, pts, isStrong = false) {
+        const token = cleanSeparatorEdges(rawToken);
+        if (!token || isNoiseToken(token)) return;
+        if (token.length < 2 || token.length > 16) return;
+
+        const norm = token.toLowerCase();
+        scores.set(norm, (scores.get(norm) || 0) + pts);
+        if (!displayForms.has(norm)) {
+          displayForms.set(norm, token);
+        }
+        if (isStrong) strongHits++;
+      }
+
+      const lowerCleaned = cleaned.toLowerCase();
+
+      for (const kw of ALL_DOMAIN_KEYWORDS) {
+        if (isNoiseToken(kw)) continue;
+        const kwLower = kw.toLowerCase();
+        if (lowerCleaned.includes(kwLower)) {
+          addScore(kw, 8, true);
+        }
+      }
+
+      const hashtags = cleaned.match(/#([^\s#@.,!?！？。、，]{2,14})/g) || [];
+      hashtags.forEach((tag, i) => {
+        const cleanTag = cleanSeparatorEdges(tag.replace(/^#/, ''));
+        addScore(cleanTag, 6 + Math.max(0, 2 - i), true);
+      });
+
+      const cjkWords = cleaned.match(/[\u4e00-\u9fa5]{2,6}/g) || [];
+      cjkWords.slice(0, 12).forEach((w, idx) => {
+        addScore(w, 4 + Math.max(0, 2 - Math.floor(idx / 3)), true);
+      });
+
+      const enTokens = cleaned.match(/[a-zA-Z][a-zA-Z0-9.+-]{1,12}/g) || [];
+      enTokens.slice(0, 10).forEach((w, idx) => {
+        addScore(w, 3 + Math.max(0, 2 - Math.floor(idx / 3)), false);
+      });
+
+      if (scores.size === 0) return '';
+
+      const ranked = Array.from(scores.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([norm]) => displayForms.get(norm));
+
+      const picked = [];
+      for (const word of ranked) {
+        if (picked.some(existing =>
+          existing.toLowerCase().includes(word.toLowerCase()) ||
+          word.toLowerCase().includes(existing.toLowerCase())
+        )) continue;
+        picked.push(word);
+        if (picked.length === 2) break;
+      }
+
+      const finalTitle = cleanSeparatorEdges(picked.join('・'));
+      if (picked.length >= 1 && strongHits > 0) {
+        return finalTitle;
+      }
+      return '';
+    }
+
+    function normalizeUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl.trim());
+        const trackingParams = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'igshid', 'si', 'fqnt'];
+        trackingParams.forEach(p => u.searchParams.delete(p));
+        let normalized = `${u.hostname.replace(/^www\./, '').toLowerCase()}${u.pathname.replace(/\/+$/, '')}`;
+        const qs = u.searchParams.toString();
+        if (qs) normalized += `?${qs}`;
+        return normalized;
+      } catch (_) {
+        return rawUrl.trim().toLowerCase().replace(/\/+$/, '');
+      }
+    }
+
+    function findDuplicatePost(url, noteText, fetchedTitle = '') {
+      const normInputUrl = normalizeUrl(url);
+      const cleanNote = (noteText || '').replace(/\s+/g, '').toLowerCase();
+      const cleanFetchedTitle = (fetchedTitle || '').replace(/\s+/g, '').toLowerCase();
+
+      for (const p of posts) {
+        if (normInputUrl && normalizeUrl(p.url) === normInputUrl) {
+          return {
+            type: 'exact_url',
+            matchedPost: p,
+            reason: `連結已於 ${p.createdAt} 收藏過（分類：#${p.category}）`
+          };
+        }
+
+        const existingTitle = (p.title || '').replace(/\s+/g, '').toLowerCase();
+        const existingNote = (p.note || '').replace(/\s+/g, '').toLowerCase();
+
+        if (cleanNote.length >= 12 && existingNote.length >= 12) {
+          if (cleanNote === existingNote || existingNote.includes(cleanNote) || cleanNote.includes(existingNote)) {
+            return {
+              type: 'similar_content',
+              matchedPost: p,
+              reason: `內容與 ${p.createdAt} 收藏嘅帖文相似（#${p.category}）`
+            };
+          }
+        }
+
+        if (cleanFetchedTitle.length >= 10 && existingTitle.includes(cleanFetchedTitle)) {
+          return {
+            type: 'similar_title',
+            matchedPost: p,
+            reason: `標題與 ${p.createdAt} 收藏嘅帖文相近（#${p.category}）`
+          };
+        }
+      }
+      return null;
+    }
+
+    function checkDuplicateLive() {
+      const url = document.getElementById('post-url').value.trim();
+      const note = document.getElementById('post-note').value.trim();
+      const banner = document.getElementById('duplicate-warning-banner');
+      const detail = document.getElementById('duplicate-warning-detail');
+
+      const dup = findDuplicatePost(url, note, currentFetchedMeta.title);
+      if (dup) {
+        detail.textContent = `${dup.reason}：「${dup.matchedPost.title || dup.matchedPost.url}」`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function handleUrlInput() {
+      checkDuplicateLive();
+      const url = document.getElementById('post-url').value.trim();
+      const clipStart = extractTimeSeconds(url);
+      currentFetchedMeta.ytId = extractYouTubeId(url);
+      currentFetchedMeta.video = isDirectVideoUrl(url) ? url : '';
+      currentFetchedMeta.clipStart = clipStart;
+      currentFetchedMeta.clipEnd = clipStart + 35;
+      refreshModalPreviewMedia();
+
+      clearTimeout(urlDebounceTimer);
+      urlDebounceTimer = setTimeout(() => {
+        fetchUrlPreview();
+      }, 600);
+    }
+
+    async function fetchUrlPreview() {
+      const url = document.getElementById('post-url').value.trim();
+      if (!url || !url.startsWith('http')) return;
+
+      const box = document.getElementById('modal-preview-box');
+      const statusEl = document.getElementById('preview-status');
+      const titleEl = document.getElementById('preview-title');
+      const descEl = document.getElementById('preview-desc');
+
+      const ytId = extractYouTubeId(url);
+      const clipStart = extractTimeSeconds(url);
+      const fallbackYtImg = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '';
+      const directVideoUrl = isDirectVideoUrl(url) ? url : '';
+      const isInstagram = url.toLowerCase().includes('instagram.com');
+
+      box.classList.remove('hidden');
+      statusEl.textContent = '🔄 正在讀取重點片段與動態預覽...';
+      titleEl.textContent = '';
+      descEl.textContent = '';
+
+      currentFetchedMeta = {
+        title: '',
+        description: '',
+        image: '',
+        video: directVideoUrl,
+        ytId,
+        clipStart,
+        clipEnd: clipStart + 35,
+        imgBlocked: false
+      };
+      refreshModalPreviewMedia();
+
+      const errors = [];
+
+      try {
+        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          const d = json.data;
+          const cleanTitle = sanitizeMetaText(d.title);
+          const cleanDesc = sanitizeMetaText(d.description);
+          const bestImg = (d.image && d.image.url) || (!isInstagram && d.logo && d.logo.url) || fallbackYtImg;
+          const bestVideo = (d.video && d.video.url) || directVideoUrl;
+          currentFetchedMeta = {
+            title: cleanTitle,
+            description: cleanDesc,
+            image: bestImg || '',
+            video: bestVideo || '',
+            ytId,
+            clipStart,
+            clipEnd: clipStart + 35,
+            imgBlocked: false
+          };
+        } else {
+          errors.push('Microlink 未能完整解析');
+        }
+      } catch (e) {
+        errors.push(`Microlink 運作唔到（${e.message}）`);
+      }
+
+      if ((!currentFetchedMeta.title || !currentFetchedMeta.image) && ytId) {
+        try {
+          const oembedRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
+          if (!oembedRes.ok) throw new Error(`HTTP ${oembedRes.status}`);
+          const oembed = await oembedRes.json();
+          currentFetchedMeta.title = currentFetchedMeta.title || sanitizeMetaText(oembed.title) || '';
+          currentFetchedMeta.image = currentFetchedMeta.image || oembed.thumbnail_url || fallbackYtImg;
+        } catch (e) {
+          errors.push(`YouTube oEmbed 運作唔到（${e.message}）`);
+        }
+      }
+
+      if (!currentFetchedMeta.title && !currentFetchedMeta.description && !directVideoUrl) {
+        try {
+          const readerUrl = `https://r.jina.ai/http://${url.replace(/^https?:\/\//, '')}`;
+          const rRes = await fetch(readerUrl);
+          if (!rRes.ok) throw new Error(`HTTP ${rRes.status}`);
+          const rawMd = await rRes.text();
+          const cleanLines = rawMd
+            .split('\n')
+            .map(l => sanitizeMetaText(l))
+            .filter(l => l && !l.startsWith('Title:') && !l.startsWith('URL Source:') && !l.startsWith('Markdown Content:') && !l.startsWith('http'));
+          if (cleanLines.length > 0) {
+            currentFetchedMeta.title = cleanLines[0].slice(0, 80);
+            currentFetchedMeta.description = cleanLines.slice(1, 4).join(' ').slice(0, 180);
+          }
+        } catch (e) {
+          errors.push(`Jina Reader 運作唔到（${e.message}）`);
+        }
+      }
+
+      if (!currentFetchedMeta.image && fallbackYtImg) {
+        currentFetchedMeta.image = fallbackYtImg;
+      }
+
+      if (!getActiveImageSource() && isInstagram) {
+        currentFetchedMeta.imgBlocked = true;
+      }
+
+      refreshModalPreviewMedia();
+
+      if (currentFetchedMeta.ytId || currentFetchedMeta.video) {
+        statusEl.textContent = `⏱️ 重點幾十秒片段預覽（${clipStart}s - ${clipStart + 35}s）`;
+      } else if (isShortVideoPlatformUrl(url)) {
+        statusEl.textContent = '🎬 IG／短片動態預覽已啟用（可手動入圖或貼重點）';
+      } else if (currentFetchedMeta.title || currentFetchedMeta.description || getActiveImageSource()) {
+        statusEl.textContent = '✅ 已抓到預覽資料';
+      } else {
+        statusEl.textContent = '⚠️ 未能讀取預覽內文（可手動入圖、貼內容或留空用關鍵字）';
+        if (errors.length > 0 && !isInstagram) {
+          showApiAlert('預覽 API 運作唔到', errors.join('；') + ' — 已改用本地規則處理。');
+        }
+      }
+
+      titleEl.textContent = currentFetchedMeta.title;
+      descEl.textContent = currentFetchedMeta.description;
+
+      checkDuplicateLive();
+    }
+
+    async function analyzeWithCloudNaturalLanguage(text, apiKey, customEndpoint) {
+      if (!apiKey) throw new Error('未填寫 Cloud NL API Key');
+      const baseEndpoint = (customEndpoint || 'https://language.googleapis.com/v1').replace(/\/+$/, '');
+      const entityRes = await fetch(`${baseEndpoint}/documents:analyzeEntities?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          document: { type: 'PLAIN_TEXT', content: text },
+          encodingType: 'UTF8'
+        })
+      });
+
+      if (!entityRes.ok) {
+        const errText = await entityRes.text();
+        throw new Error(`HTTP ${entityRes.status}: ${errText.slice(0, 120)}`);
+      }
+
+      const entityData = await entityRes.json();
+      const entities = Array.isArray(entityData.entities)
+        ? entityData.entities
+            .map(e => cleanSeparatorEdges(e.name || ''))
+            .filter(n => n && !isNoiseToken(n))
+        : [];
+
+      let nlCategories = [];
+      if (text.trim().split(/\s+/).length >= 12 || text.trim().length >= 30) {
+        try {
+          const clsRes = await fetch(`${baseEndpoint}/documents:classifyText?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              document: { type: 'PLAIN_TEXT', content: text }
+            })
+          });
+          if (clsRes.ok) {
+            const clsData = await clsRes.json();
+            nlCategories = Array.isArray(clsData.categories) ? clsData.categories.map(c => c.name || '') : [];
+          }
+        } catch (_) {}
+      }
+
+      return { entities, nlCategories };
+    }
+
+    function mapNlCategoryToAppCategory(nlCategories) {
+      const joined = (nlCategories || []).join(' ').toLowerCase();
+      if (!joined) return '';
+      if (joined.includes('travel') || joined.includes('tourism') || joined.includes('flights') || joined.includes('hotels')) return '旅遊';
+      if (joined.includes('fitness') || joined.includes('health')) return '運動/拉伸';
+      if (joined.includes('shopping') || joined.includes('apparel') || joined.includes('consumer electronics')) return '購物';
+      if (joined.includes('food') || joined.includes('dining') || joined.includes('restaurants')) return '美食';
+      if (joined.includes('pets')) return '寵物';
+      if (joined.includes('camera') || joined.includes('photo') || joined.includes('arts & entertainment')) return '攝影/靈感';
+      if (joined.includes('home & garden')) return '生活好物';
+      if (joined.includes('education') || joined.includes('science') || joined.includes('finance') || joined.includes('books')) return '學習/知識';
+      if (joined.includes('movies') || joined.includes('music') || joined.includes('tv')) return '影視/動漫';
+      return '';
+    }
+
+    function autoSynthesizeCategoryName(text, url) {
+      const cleanText = sanitizeMetaText(text);
+      const lowerText = cleanText.toLowerCase();
+      const lowerUrl = (url || '').toLowerCase();
+
+      const hasShopDomain = /(shop|store|mall|amazon|rakuten|shopee|taobao|zara|uniqlo|nike|adidas)/.test(lowerUrl);
+      const hasTravelDomain = /(airbnb|booking|agoda|klook|kkday|trip\.com|skyscanner)/.test(lowerUrl);
+
+      let bestMatch = null;
+
+      for (const rule of CATEGORY_RULES) {
+        let kwHits = 0;
+        let kwScore = 0;
+
+        for (const kw of rule.keywords) {
+          if (isNoiseToken(kw)) continue;
+          const kwLower = kw.toLowerCase();
+          if (lowerText.includes(kwLower)) {
+            kwHits++;
+            kwScore += kw.length >= 2 ? 3 : 1;
+          }
+        }
+
+        let contextHits = 0;
+        for (const sig of (rule.contextSignals || [])) {
+          if (lowerText.includes(sig.toLowerCase())) {
+            contextHits++;
+          }
+        }
+
+        let domainBonus = 0;
+        if (rule.category === '購物' && hasShopDomain) domainBonus += 8;
+        if (rule.category === '旅遊' && hasTravelDomain) domainBonus += 8;
+
+        const multiFactorBonus = (kwHits >= 2 ? 5 : 0) + (kwHits > 0 && contextHits > 0 ? 6 : 0);
+        const totalScore = kwScore + contextHits * 2.5 + multiFactorBonus + domainBonus;
+
+        if (kwHits > 0 || domainBonus > 0) {
+          const weightedScore = totalScore + rule.priority * 0.1;
+          if (!bestMatch || weightedScore > bestMatch.weightedScore) {
+            bestMatch = { category: rule.category, weightedScore };
+          }
+        }
+      }
+
+      return bestMatch ? bestMatch.category : '未分類';
+    }
+
+    async function generateTitleAndCategory(rawText, url, fetchedMeta, manualCat) {
+      const cleanRaw = sanitizeMetaText(rawText);
+      const cleanTitle = sanitizeMetaText(fetchedMeta.title);
+      const cleanDesc = sanitizeMetaText(fetchedMeta.description);
+      const combinedContent = [cleanRaw, cleanTitle, cleanDesc].filter(Boolean).join('\n');
+
+      const localProduct = extractProductName(combinedContent);
+      const localKwTitle = extractKeywordsForTitle(combinedContent);
+      const localFallbackTitle = fallbackGenerateTitle(cleanRaw, { title: cleanTitle, description: cleanDesc }, url);
+      const localCat = autoSynthesizeCategoryName(combinedContent + ' ' + url, url);
+
+      const provider = appSettings.aiProvider;
+      const apiKey = appSettings.apiKey;
+      const trimmedManualCat = normalizeCategoryName(manualCat);
+
+      if (provider === 'nl_api') {
+        updateAiBadge('API 處理中...');
+        try {
+          if (!combinedContent.trim()) throw new Error('冇有效帖文內容可供分析');
+          const { entities, nlCategories } = await analyzeWithCloudNaturalLanguage(combinedContent, apiKey, appSettings.apiEndpoint);
+          const apiEntityTitle = entities.length > 0
+            ? cleanSeparatorEdges([localProduct, ...entities.filter(e => e !== localProduct && !localProduct.toLowerCase().includes(e.toLowerCase()))].slice(0, 2).join('・')).slice(0, 26)
+            : '';
+          const finalTitle = apiEntityTitle || localKwTitle || localFallbackTitle;
+          const mappedNlCat = mapNlCategoryToAppCategory(nlCategories);
+          const finalCat = trimmedManualCat || mappedNlCat || (localCat !== '未分類' ? localCat : '未分類');
+          ensureCategoryExists(finalCat);
+          updateAiBadge();
+          return { title: finalTitle, category: finalCat };
+        } catch (err) {
+          updateAiBadge();
+          showApiAlert('Cloud NL API 運作唔到', `${err.message} — 已改用本地規則完成提取及分類。`);
+        }
+      }
+
+      if (provider !== 'keyword' && provider !== 'nl_api') {
+        updateAiBadge('API 處理中...');
+        try {
+          if (!apiKey) throw new Error('尚未輸入 API Key');
+          const prompt = `你是一個精準的多語言社群收藏提取與多要素分類引擎。請綜合分析網址、內文、語境與規格，完成以下任務：
+1. "product_name"：精準提取內容中出現的具體產品名稱、品牌＋型號（例如 Yashica AF-J2）或核心規格（若無則填 ""，切勿填 cm、thanks、checking、like、comment、follow 等無意義雜字，亦勿把「過的庫存」等狀態字混入產品名）
+2. "title"：生成 18 字以內的精準標題（若有具體產品名或型號請務必放最前面，切勿以「・」開頭，切勿用無意義互動字眼）
+3. "category"：綜合多個要素選出最細緻準確的 2 至 5 字繁體中文分類名稱。優先使用現有分類 [${categories.join(', ')}] 或標準類別如：購物、旅遊、運動/拉伸、美食、寵物、攝影/靈感、生活好物、學習/知識、影視/動漫；若無法判斷請用「未分類」。
+
+請嚴格以 JSON 格式回覆，唔好加任何 Markdown 標記：
+{"product_name": "提取的產品名或型號", "title": "生成的簡短標題", "category": "細分精準分類"}
+
+網址：${url}
+資料內容：${combinedContent || '（平台受限未能抓取內文，請只根據網址平台與路徑判斷）'}`;
+
+          let replyText = '';
+          if (provider === 'vertex') {
+            const modelId = (appSettings.apiModel || 'gemini-3.1-flash-lite').trim();
+            const endpoint = (appSettings.apiEndpoint || `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`).trim();
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.2, maxOutputTokens: 180 }
+              })
+            });
+            if (!res.ok) {
+              const errBody = await res.text();
+              throw new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+            }
+            const data = await res.json();
+            replyText = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+          } else {
+            let endpoint = '';
+            let model = '';
+            if (provider === 'groq') {
+              endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+              model = 'llama-3.3-70b-versatile';
+            } else if (provider === 'deepseek') {
+              endpoint = 'https://api.deepseek.com/chat/completions';
+              model = 'deepseek-chat';
+            } else {
+              endpoint = appSettings.apiEndpoint;
+              model = appSettings.apiModel || 'gpt-4o-mini';
+            }
+            if (!endpoint) throw new Error('尚未填寫 API Endpoint');
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+              },
+              body: JSON.stringify({
+                model,
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.2,
+                max_tokens: 180
+              })
+            });
+            if (!res.ok) {
+              const errBody = await res.text();
+              throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+            }
+            const data = await res.json();
+            replyText = data.choices?.[0]?.message?.content?.trim() || '';
+          }
+
+          const jsonMatch = replyText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error('API 回傳格式唔係有效 JSON');
+          const parsed = JSON.parse(jsonMatch[0]);
+          const aiProduct = sanitizeMetaText(parsed.product_name);
+          const aiTitle = sanitizeMetaText(parsed.title);
+          const composedAiTitle = cleanSeparatorEdges(
+            aiTitle || (aiProduct && localKwTitle && !aiTitle.includes(aiProduct) ? `${aiProduct}・${localKwTitle}` : (aiProduct || localKwTitle || localFallbackTitle))
+          );
+          const aiCat = sanitizeAiCategory(parsed.category) || (localCat !== '未分類' ? localCat : '未分類');
+          const finalCat = trimmedManualCat || aiCat;
+          ensureCategoryExists(finalCat);
+          updateAiBadge();
+          return {
+            title: composedAiTitle || localKwTitle || localFallbackTitle,
+            category: finalCat
+          };
+        } catch (err) {
+          updateAiBadge();
+          showApiAlert('AI API 運作唔到', `${err.message} — 已改用本地規則完成提取及分類。`);
+        }
+      }
+
+      updateAiBadge();
+      const finalCat = trimmedManualCat || localCat;
+      ensureCategoryExists(finalCat);
+      return {
+        title: localKwTitle || localFallbackTitle,
+        category: finalCat
+      };
+    }
+
+    function sanitizeAiCategory(rawAiCat) {
+      const clean = normalizeCategoryName(rawAiCat);
+      if (!clean || clean.length > 10) return '';
+      if (clean === '冇分類') return '未分類';
+      if (isNoiseToken(clean)) return '未分類';
+      return clean;
+    }
+
+    function fallbackGenerateTitle(rawText, fetchedMeta, url) {
+      let source = sanitizeMetaText(rawText) || sanitizeMetaText(fetchedMeta.title) || sanitizeMetaText(fetchedMeta.description) || '';
+      source = source
+        .replace(/on Instagram:?\s*/gi, '')
+        .replace(/\(@[^)]+\)\s*•\s*Threads.*/gi, '')
+        .replace(/-\s*YouTube$/gi, '')
+        .replace(/https?:\/\/[^\s]+/g, '')
+        .trim();
+
+      source = cleanSeparatorEdges(source);
+
+      if (source && !isNoiseToken(source) && source.length >= 4) {
+        const firstSentence = cleanSeparatorEdges(source.split(/[\n。！？!?]/)[0]);
+        const cleanTitle = firstSentence || source;
+        if (cleanTitle.length >= 4 && !isNoiseToken(cleanTitle)) {
+          return cleanTitle.length > 28 ? cleanTitle.slice(0, 28) + '...' : cleanTitle;
+        }
+      }
+
+      const platform = detectPlatform(url).name;
+      return `${platform} 帖文 (${new Date().toLocaleDateString('zh-HK', { month: 'numeric', day: 'numeric' })})`;
+    }
+
+    function normalizeCategoryName(rawCat) {
+      const cleaned = cleanSeparatorEdges((rawCat || '')
+        .replace(/^#+/, '')
+        .replace(/\s+/g, ' ')
+        .slice(0, 12));
+      return cleaned === '冇分類' ? '未分類' : cleaned;
+    }
+
+    function ensureCategoryExists(catName) {
+      const clean = normalizeCategoryName(catName);
+      if (!clean) return;
+      if (!categories.includes(clean)) {
+        categories.push(clean);
+        localStorage.setItem('myunread_categories', JSON.stringify(categories));
+        renderCategoryDatalist();
+        renderCategoryTabs();
+        renderManageCategories();
+      }
+    }
+
+    function deleteCategory(catName) {
+      const target = normalizeCategoryName(catName);
+      if (!target) return;
+
+      const affectedCount = posts.filter(p => p.category === target).length;
+      const msg = affectedCount > 0
+        ? `確定刪除分類「#${target}」？有 ${affectedCount} 則帖文會自動改為「未分類」。`
+        : `確定刪除分類「#${target}」？`;
+
+      if (!confirm(msg)) return;
+
+      if (affectedCount > 0) {
+        posts = posts.map(p => p.category === target ? { ...p, category: '未分類' } : p);
+        if (!categories.includes('未分類')) {
+          categories.push('未分類');
+        }
+        localStorage.setItem('myunread_posts', JSON.stringify(posts));
+      }
+
+      categories = categories.filter(c => c !== target);
+      localStorage.setItem('myunread_categories', JSON.stringify(categories));
+
+      if (currentCategory === target) {
+        currentCategory = 'ALL';
+      }
+
+      renderCategoryDatalist();
+      renderCategoryTabs();
+      renderManageCategories();
+      renderPosts();
+    }
+
+    function renderManageCategories() {
+      const listEl = document.getElementById('manage-categories-list');
+      const countEl = document.getElementById('settings-cat-count');
+      if (!listEl || !countEl) return;
+
+      countEl.textContent = `${categories.length} 個`;
+
+      if (categories.length === 0) {
+        listEl.innerHTML = `<span class="text-xs text-slate-400 py-1 px-1">暫時未有已建立分類</span>`;
+        return;
+      }
+
+      listEl.innerHTML = categories.map(cat => {
+        const count = posts.filter(p => p.category === cat).length;
+        return `
+          <div class="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-full">
+            <span>#${escapeHtml(cat)} <span class="text-[10px] text-slate-400">(${count})</span></span>
+            <button type="button" onclick="deleteCategory('${escapeJsAttr(cat)}')" title="刪除分類"
+              class="text-rose-400 hover:text-rose-300 font-bold leading-none ml-0.5">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSettings() {
+      const grid = document.getElementById('color-picker-grid');
+      grid.innerHTML = Object.entries(THEMES).map(([key, val]) => `
+        <button type="button" onclick="selectTempTheme('${key}')" id="theme-btn-${key}"
+          class="flex flex-col items-center gap-1 p-2 rounded-xl border ${appSettings.theme === key ? 'border-white bg-slate-800' : 'border-slate-700/60 bg-slate-800/40'}">
+          <span class="w-6 h-6 rounded-full" style="background-color: ${val.primary}"></span>
+          <span class="text-[10px] text-slate-300">${val.name}</span>
+        </button>
+      `).join('');
+
+      renderManageCategories();
+      document.getElementById('setting-ai-provider').value = appSettings.aiProvider;
+      document.getElementById('setting-api-key').value = appSettings.apiKey || '';
+      document.getElementById('setting-api-endpoint').value = appSettings.apiEndpoint || '';
+      document.getElementById('setting-api-model').value = appSettings.apiModel || '';
+      toggleAiFields();
+
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+
+    let tempSelectedTheme = appSettings.theme;
+    function selectTempTheme(key) {
+      tempSelectedTheme = key;
+      applyTheme(key);
+      Object.keys(THEMES).forEach(k => {
+        const btn = document.getElementById(`theme-btn-${k}`);
+        if (btn) {
+          btn.className = `flex flex-col items-center gap-1 p-2 rounded-xl border ${k === key ? 'border-white bg-slate-800' : 'border-slate-700/60 bg-slate-800/40'}`;
+        }
+      });
+    }
+
+    function toggleAiFields() {
+      const provider = document.getElementById('setting-ai-provider').value;
+      document.getElementById('ai-key-box').classList.toggle('hidden', provider === 'keyword');
+      document.getElementById('ai-endpoint-box').classList.toggle('hidden', provider !== 'vertex' && provider !== 'openai' && provider !== 'nl_api');
+      const showModel = provider === 'vertex' || provider === 'openai';
+      document.getElementById('ai-model-label').classList.toggle('hidden', !showModel);
+      document.getElementById('setting-api-model').classList.toggle('hidden', !showModel);
+    }
+
+    function saveSettings() {
+      appSettings = {
+        theme: tempSelectedTheme,
+        aiProvider: document.getElementById('setting-ai-provider').value,
+        apiKey: document.getElementById('setting-api-key').value.trim(),
+        apiEndpoint: document.getElementById('setting-api-endpoint').value.trim(),
+        apiModel: document.getElementById('setting-api-model').value.trim()
+      };
+      localStorage.setItem('myunread_settings', JSON.stringify(appSettings));
+      applyTheme(appSettings.theme);
+      updateAiBadge();
+      renderCategoryTabs();
+      closeSettings();
+    }
+
+    function closeSettings() {
+      applyTheme(appSettings.theme);
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
+    }
+
+    function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const rawUrl = params.get('url') || '';
+      const rawText = params.get('text') || '';
+      const rawTitle = params.get('title') || '';
+      const combined = [rawUrl, rawText, rawTitle].filter(Boolean).join(' ').trim();
+      if (!combined) return;
+
+      const urlMatch = combined.match(/https?:\/\/[^\s]+/);
+      const cleanUrl = urlMatch ? urlMatch[0] : (rawUrl.trim().startsWith('http') ? rawUrl.trim() : '');
+      const remainingText = combined
+        .replace(cleanUrl, '')
+        .replace(rawTitle, '')
+        .trim();
+      const autoNote = [rawTitle, remainingText].filter(Boolean).join('\n').trim();
+
+      if (cleanUrl) {
+        document.getElementById('post-url').value = cleanUrl;
+      }
+      if (autoNote) {
+        document.getElementById('post-note').value = autoNote;
+      }
+      openModal();
+      if (cleanUrl) {
+        fetchUrlPreview();
+      }
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    function detectPlatform(url) {
+      const u = url.toLowerCase();
+      if (u.includes('threads.net') || u.includes('threads.com')) return { name: 'Threads', color: 'bg-neutral-700 text-white' };
+      if (u.includes('instagram.com')) return { name: 'Instagram', color: 'bg-pink-600/80 text-white' };
+      if (u.includes('facebook.com') || u.includes('fb.watch')) return { name: 'Facebook', color: 'bg-blue-600/80 text-white' };
+      if (u.includes('x.com') || u.includes('twitter.com')) return { name: 'X', color: 'bg-slate-700 text-white' };
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return { name: 'YouTube', color: 'bg-red-600/80 text-white' };
+      return { name: '網頁', color: 'bg-slate-600 text-white' };
+    }
+
+    function savePostsData() {
+      localStorage.setItem('myunread_posts', JSON.stringify(posts));
+      renderCategoryDatalist();
+      renderCategoryTabs();
+      renderPosts();
+    }
+
+    function renderCategoryDatalist() {
+      const dl = document.getElementById('category-datalist');
+      dl.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      const allTabs = ['ALL', ...categories];
+      container.innerHTML = allTabs.map(cat => {
+        const isActive = currentCategory === cat;
+        const label = cat === 'ALL' ? '全部' : cat;
+        const count = cat === 'ALL' ? posts.length : posts.filter(p => p.category === cat).length;
+        return `
+          <button onclick="selectCategory('${escapeJsAttr(cat)}')" 
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+              isActive ? 'bg-theme text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+            }">
+            ${escapeHtml(label)} (${count})
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategoryTabs();
+      renderPosts();
+    }
+
+    async function savePost() {
+      const urlInput = document.getElementById('post-url').value.trim();
+      const noteInput = document.getElementById('post-note').value.trim();
+      const catInput = document.getElementById('post-category').value.trim();
+
+      if (!urlInput) {
+        alert('請輸入連結！');
+        return;
+      }
+
+      const dup = findDuplicatePost(urlInput, noteInput, currentFetchedMeta.title);
+      if (dup) {
+        const proceed = confirm(`⚠️ 偵測到可能重複收藏！\n${dup.reason}\n既有標題：${dup.matchedPost.title || dup.matchedPost.url}\n\n仍然要新增多一次嗎？`);
+        if (!proceed) return;
+      }
+
+      const saveBtn = document.getElementById('save-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '處理與儲存中...';
+
+      if (!currentFetchedMeta.title && !currentFetchedMeta.image && !currentFetchedMeta.ytId && !currentFetchedMeta.video && urlInput.startsWith('http')) {
+        await fetchUrlPreview();
+      }
+
+      const result = await generateTitleAndCategory(noteInput, urlInput, currentFetchedMeta, catInput);
+      const cleanNote = sanitizeMetaText(noteInput);
+      const cleanFetchedDesc = sanitizeMetaText(currentFetchedMeta.description);
+      const cleanFetchedTitle = sanitizeMetaText(currentFetchedMeta.title);
+      const summaryBody = cleanNote || cleanFetchedDesc || cleanFetchedTitle || '';
+      const finalImage = getActiveImageSource();
+      const finalYtId = currentFetchedMeta.ytId || extractYouTubeId(urlInput);
+      const finalVideo = currentFetchedMeta.video || (isDirectVideoUrl(urlInput) ? urlInput : '');
+      const clipStart = Number.isFinite(currentFetchedMeta.clipStart) ? currentFetchedMeta.clipStart : extractTimeSeconds(urlInput);
+
+      const newPost = {
+        id: Date.now(),
+        url: urlInput,
+        title: cleanSeparatorEdges(result.title),
+        note: summaryBody,
+        image: finalImage,
+        video: finalVideo,
+        ytId: finalYtId,
+        clipStart,
+        clipEnd: clipStart + 35,
+        imgBlocked: Boolean(currentFetchedMeta.imgBlocked && !finalImage),
+        category: result.category,
+        platform: detectPlatform(urlInput),
+        isRead: false,
+        createdAt: new Date().toLocaleDateString('zh-HK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+
+      posts.unshift(newPost);
+      savePostsData();
+      
+      saveBtn.disabled = false;
+      saveBtn.textContent = '儲存收藏';
+      closeModal();
+    }
+
+    function toggleRead(id) {
+      const post = posts.find(p => p.id === id);
+      if (post) {
+        post.isRead = !post.isRead;
+        savePostsData();
+      }
+    }
+
+    function deletePost(id) {
+      if (confirm('確定刪除呢個收藏？')) {
+        posts = posts.filter(p => p.id !== id);
+        savePostsData();
+      }
+    }
+
+    function editPostCategoryPrompt(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      const updated = prompt('揀選或直接打字修改分類名稱：', post.category);
+      if (updated && updated.trim()) {
+        const clean = normalizeCategoryName(updated);
+        if (!clean) return;
+        post.category = clean;
+        ensureCategoryExists(clean);
+        savePostsData();
+      }
+    }
+
+    function renderPosts() {
+      const list = document.getElementById('posts-list');
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const status = document.getElementById('status-filter').value;
+
+      document.getElementById('total-count').textContent = `${posts.length} 則`;
+
+      const filtered = posts.filter(p => {
+        const matchCat = currentCategory === 'ALL' || p.category === currentCategory;
+        const matchStatus = status === 'all' || (status === 'unread' && !p.isRead) || (status === 'read' && p.isRead);
+        const titleStr = (p.title || '').toLowerCase();
+        const noteStr = (p.note || '').toLowerCase();
+        const matchSearch = !search || titleStr.includes(search) || noteStr.includes(search) || p.url.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
+        return matchCat && matchStatus && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-16 text-slate-500 text-sm">暫時未有符合條件嘅收藏，撳右下角 + 號新增！</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const displayTitle = cleanSeparatorEdges(p.title) || `${p.platform?.name || '網頁'} 帖文`;
+        const cleanNoteText = p.note && cleanSeparatorEdges(p.note) !== displayTitle && p.note !== p.url && !isNoiseToken(p.note)
+          ? cleanSeparatorEdges(p.note)
+          : '';
+        const ytId = p.ytId || extractYouTubeId(p.url);
+        const directVideo = p.video || (isDirectVideoUrl(p.url) ? p.url : '');
+        const clipOnly = postClipStates[p.id] ?? true;
+
+        const noteLineClampClass = cleanNoteText.length > 140
+          ? 'line-clamp-6'
+          : cleanNoteText.length > 65
+            ? 'line-clamp-4'
+            : 'line-clamp-2';
+
+        const cardPaddingClass = (cleanNoteText.length > 120 || ytId || directVideo)
+          ? 'p-3.5 space-y-2'
+          : 'p-3 space-y-1.5';
+
+        const mediaBlock = buildMediaMarkup({
+          url: p.url,
+          image: p.image || '',
+          video: directVideo,
+          ytId,
+          clipStart: p.clipStart ?? extractTimeSeconds(p.url),
+          clipEnd: p.clipEnd ?? ((p.clipStart ?? extractTimeSeconds(p.url)) + 35),
+          clipOnly,
+          isCard: true,
+          postId: p.id
+        });
+
+        return `
+        <article class="bento-window bg-slate-800/75 border border-slate-700/80 rounded-2xl overflow-hidden shadow-md transition ${p.isRead ? 'opacity-60' : ''}">
+          
+          ${mediaBlock}
+
+          <div class="${cardPaddingClass}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${p.platform.color}">${p.platform.name}</span>
+                <button type="button" onclick="editPostCategoryPrompt(${p.id})" title="點擊揀選或打字修改分類"
+                  class="bg-slate-900/90 border border-slate-700 hover:border-slate-500 text-theme text-[11px] rounded-lg px-2 py-0.5 truncate transition">
+                  #${escapeHtml(p.category)}
+                </button>
+              </div>
+              <span class="text-[10px] text-slate-400 shrink-0">${p.createdAt}</span>
+            </div>
+
+            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" 
+              class="block text-sm font-bold text-white hover:underline leading-snug break-words">
+              ${escapeHtml(displayTitle)}
+            </a>
+
+            ${cleanNoteText ? `
+              <p class="text-xs text-slate-300/90 leading-relaxed ${noteLineClampClass} break-words bg-slate-900/45 p-2 rounded-xl border border-slate-700/40">
+                ${escapeHtml(cleanNoteText)}
+              </p>
+            ` : ''}
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-[11px]">
+              <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-theme hover:underline font-medium">原帖 ↗</a>
+              <div class="flex items-center gap-2.5">
+                <button onclick="toggleRead(${p.id})" class="${p.isRead ? 'text-slate-400' : 'text-emerald-400 font-medium'}">
+                  ${p.isRead ? '未讀' : '✓ 已讀'}
+                </button>
+                <button onclick="deletePost(${p.id})" class="text-rose-400/80 hover:text-rose-400">刪除</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `}).join('');
+    }
+
+    function openModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.getElementById('add-modal').classList.add('flex');
+      checkDuplicateLive();
+    }
+
+    function closeModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('add-modal').classList.remove('flex');
+      document.getElementById('post-url').value = '';
+      document.getElementById('post-note').value = '';
+      document.getElementById('post-category').value = '';
+      document.getElementById('manual-image-url').value = '';
+      manualImageData = '';
+      previewClipOnly = true;
+      document.getElementById('duplicate-warning-banner').classList.add('hidden');
+      document.getElementById('modal-preview-box').classList.add('hidden');
+      document.getElementById('modal-media-container').innerHTML = '';
+      currentFetchedMeta = { title: '', description: '', image: '', video: '', ytId: '', clipStart: 10, clipEnd: 45, imgBlocked: false };
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ posts, categories, appSettings }, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `myunread_backup_${new Date().toISOString().slice(0,10)}.json`);
+      dlAnchor.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.posts) posts = imported.posts;
+          if (imported.categories) categories = imported.categories;
+          if (imported.appSettings) {
+            appSettings = imported.appSettings;
+            localStorage.setItem('myunread_settings', JSON.stringify(appSettings));
+            applyTheme(appSettings.theme);
+            updateAiBadge();
+          }
+          localStorage.setItem('myunread_categories', JSON.stringify(categories));
+          renderCategoryDatalist();
+          renderCategoryTabs();
+          renderManageCategories();
+          savePostsData();
+          alert('匯入成功！');
+        } catch (err) {
+          alert('檔案格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function escapeJsAttr(text) {
+      return String(text || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    init();
+  </script>
+</body>
+</html>
