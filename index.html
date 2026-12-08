@@ -81,11 +81,10 @@
         <div id="api-alert-title" class="text-xs font-bold text-rose-200">API 運作唔到</div>
         <div id="api-alert-msg" class="text-xs text-rose-100/90 mt-0.5 break-words leading-relaxed"></div>
       </div>
-      <button type="button" onclick="hideApiAlert()" class="text-rose-300 hover:text-white text-lg leading-none px-1">&times;</button>
+      <button type="button" onclick="hideApiAlert()" class="text-rose-300 hover:text-white text-lg leading-none px-1">×</button>
     </div>
   </div>
 
-  <!-- 修正手機版頂部排版：不折行、小螢幕自動精簡顯示 -->
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 py-2.5">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -133,7 +132,7 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl my-8">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <h2 class="text-base font-semibold text-white">📲 iPhone 撳「分享」送入 MyUnread</h2>
-        <button onclick="closeShareGuide()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeShareGuide()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
@@ -144,7 +143,7 @@
           <li>喺捷徑最頂撳名 → 開啟「<strong>在共享工作表中顯示</strong>」→ 接收「<strong>URL</strong>」同「<strong>文字</strong>」。</li>
           <li>加入「<strong>URL 編碼</strong>」將「捷徑輸入」編碼，再用「<strong>打開 URL</strong>」：
             <div class="mt-1 p-2 rounded-lg bg-slate-950 text-[11px] text-emerald-300 break-all select-all">
-              https://你的網址/?url=【URL 編碼後的文字】&amp;text=【URL 編碼後的文字】
+              https://你的網址/?url=【URL 編碼後的文字】&text=【URL 編碼後的文字】
             </div>
           </li>
         </ol>
@@ -160,7 +159,7 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl my-8">
       <div class="flex justify-between items-center">
         <h2 class="text-lg font-semibold text-white">收藏新帖文</h2>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <div class="space-y-3">
@@ -239,7 +238,7 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-5 shadow-2xl my-8">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <h2 class="text-lg font-semibold text-white">⚙️ 系統設定</h2>
-        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <div class="space-y-2">
@@ -313,6 +312,20 @@
       slate:   { name: '極簡白', primary: '#64748b', hover: '#475569', soft: 'rgba(100, 116, 139, 0.25)', text: '#e2e8f0' }
     };
 
+    const DEFAULT_LOCAL_CATEGORIES = [
+      '時裝',
+      '購物',
+      '美食',
+      '旅遊',
+      '運動/拉伸',
+      '攝影/靈感',
+      '寵物',
+      '生活好物',
+      '美容/護膚',
+      '學習/知識',
+      '影視/動漫'
+    ];
+
     const TRAVEL_PLACES = [
       '日本', '東京', '大阪', '京都', '北海道', '福岡', '沖繩', '名古屋', '奈良', '神戶', '札幌', '東北', '九州', '四國', '箱根', '富士山',
       '台灣', '台北', '台中', '台南', '高雄', '墾丁', '花蓮', '九份', '阿里山',
@@ -342,6 +355,22 @@
         contextSignals: ['天數', '日遊', '幾日幾夜', '必去', '路線', '交通', 'day 1', 'day 2', '泊', 'check in', 'check-in']
       },
       {
+        category: '時裝',
+        priority: 97,
+        keywords: [
+          '時裝', '穿搭', '造型', '服裝', '衣服', '上衣', '外套', '風衣', '大衣', '西裝', '衛衣', '針織', '毛衣', '恤衫', '襯衫', 't恤', '短袖', '長袖',
+          '褲', '長褲', '短褲', '牛仔褲', '闊腳褲', '工裝褲', '裙', '連身裙', '半身裙', '波鞋', '球鞋', '鞋', '皮鞋', '靴', '涼鞋', '忍者鞋', '分指襪', '襪',
+          '手袋', '包包', '斜揹袋', '背囊', '帽', '漁夫帽', 'cap帽', '太陽眼鏡', '墨鏡', '飾物', '首飾', '項鍊', '戒指', '耳環', '手錶', '古著', '街頭風', '日系穿搭', '韓系穿搭', '男裝', '女裝', '中性風',
+          'fashion', 'outfit', 'ootd', 'style', 'styling', 'lookbook', 'streetwear', 'menswear', 'womenswear', 'unisex', 'apparel', 'clothing', 'wardrobe',
+          'jacket', 'coat', 'blazer', 'hoodie', 'sweater', 'knitwear', 'shirt', 'tee', 'pants', 'trousers', 'jeans', 'denim', 'cargo', 'skirt', 'dress',
+          'sneakers', 'shoes', 'boots', 'loafers', 'tabi', 'bag', 'handbag', 'tote', 'cap', 'accessories', 'vintage', 'archive', 'runway',
+          'ファッション', 'コーデ', 'コーディネート', '着こなし', '服装', '洋服', 'アウター', 'ジャケット', 'コート', 'パーカー', 'ニット', 'シャツ', 'パンツ', 'デニム', 'スカート', 'ワンピース', 'スニーカー', '靴', 'ブーツ', 'バッグ', '古着', 'ユニセックス', 'メンズファッション', 'レディースファッション',
+          '패션', '코디', '룩북', '데일리룩', '옷', '의류', '자켓', '코트', '후드', '니트', '셔츠', '바지', '청바지', '데님', '치마', '원피스', '운동화', '신발', '부츠', '가방', '빈티지', '유니섹스',
+          'แฟชั่น', 'แต่งตัว', 'เสื้อผ้า', 'เสื้อ', 'กางเกง', 'กระโปรง', 'เดรส', 'รองเท้า', 'รองเท้าผ้าใบ', 'กระเป๋า'
+        ],
+        contextSignals: ['版型', '剪裁', '布料', '材質', '顯瘦', '百搭', '尺碼', '碼數', 's碼', 'm碼', 'l碼', 'xl', '上身', '實穿', '配色', 'outfit', 'ootd']
+      },
+      {
         category: '運動/拉伸',
         priority: 95,
         keywords: [
@@ -355,19 +384,31 @@
       },
       {
         category: '購物',
-        priority: 90,
+        priority: 92,
         keywords: [
-          '購物', '買', '入手', '剁手', '敗家', '折扣', '特價', '減價', '優惠', '優惠碼', 'promo', 'code', 'coupon', 'sale', 'clearance', '團購', '代購', '網購', '下單', '結帳', 'cart', 'checkout', '現貨', '補貨', '款式', '尺碼', '配色', '限定', '聯乘', 'collab',
-          'shopping', 'buy', 'bought', 'purchase', 'haul', 'deal', 'deals', 'discount', 'shop', 'store', 'order', 'size', 'colorway', 'limited edition',
-          '買い物', '購入', 'セール', '割引', 'クーポン', '通販', 'プチプラ', '限定', 'コラボ', '新作', '在庫', 'サイズ',
-          '쇼핑', '구매', '세일', '할인', '쿠폰', '직구', '장바구니', '한정판', '콜라보', '신상', '사이즈',
-          'ช้อปปิ้ง', 'ซื้อ', 'ลดราคา', 'โปรโมชั่น', 'โค้ดส่วนลด', 'พรีออเดอร์', 'ไซส์'
+          '購物', '買', '入手', '剁手', '敗家', '折扣', '特價', '減價', '優惠', '優惠碼', 'promo', 'code', 'coupon', 'sale', 'clearance', '團購', '代購', '網購', '下單', '結帳', 'cart', 'checkout', '現貨', '補貨', '限定', '聯乘', 'collab', '開賣', '發售', '秒殺', '搶購', '平替', '性價比', '好價', '清倉', 'outlet', '選物店', 'select shop',
+          'shopping', 'buy', 'bought', 'purchase', 'haul', 'deal', 'deals', 'discount', 'shop', 'store', 'order', 'limited edition', 'restock', 'drop', 'release', 'retail', 'wishlist',
+          '買い物', '購入', '購入品', 'セール', '割引', 'クーポン', '通販', 'プチプラ', '限定', 'コラボ', '新作', '在庫', '再入荷', '発売日', 'ショップ',
+          '쇼핑', '구매', '하울', '세일', '할인', '쿠폰', '직구', '장바구니', '한정판', '콜라보', '신상', '재입고', '발매', '스토어',
+          'ช้อปปิ้ง', 'ซื้อ', 'ลดราคา', 'โปรโมชั่น', 'โค้ดส่วนลด', 'พรีออเดอร์', 'ร้านค้า'
         ],
-        contextSignals: ['hk$', 'us$', 'nt$', 'rmb', '¥', '$', '價錢', '價格', '幾錢', '免運', '運費', '官網', '門市']
+        contextSignals: ['hk$', 'us$', 'nt$', 'rmb', '¥', '$', '價錢', '價格', '幾錢', '免運', '運費', '官網', '門市', '連結', 'link in bio']
+      },
+      {
+        category: '美容/護膚',
+        priority: 85,
+        keywords: [
+          '護膚', '保養', '化妝', '彩妝', '防曬', '精華', '面霜', '面膜', '洗面', '卸妝', '保濕', '美白', '抗老', '香水', '香薰', '髮型', '染髮', '護髮', '醫美',
+          'skincare', 'makeup', 'cosmetics', 'sunscreen', 'serum', 'moisturizer', 'cleanser', 'perfume', 'fragrance', 'haircare', 'beauty',
+          'スキンケア', 'メイク', 'コスメ', '日焼け止め', '美容液', '化粧水', '香水', 'ヘアケア', '美容',
+          '스킨케어', '메이크업', '화장품', '선크림', '세럼', '향수', '헤어케어', '뷰티',
+          'สกินแคร์', 'แต่งหน้า', 'เครื่องสำอาง', 'กันแดด', 'น้ำหอม', 'ความงาม'
+        ],
+        contextSignals: ['膚質', '敏感肌', '油肌', '乾肌', '成分', '色號', '持妝', '清爽']
       },
       {
         category: '美食',
-        priority: 80,
+        priority: 82,
         keywords: [
           '餐廳', '好食', 'cafe', '咖啡店', '拉麵', '美食', '食評', '放題', '火鍋', '甜品', '居酒屋', '和牛', '燒肉', '茶記', '食店', '宵夜', '壽司', '蛋糕', '麵包', '飲茶', '點心', '丼飯', '咖喱', '意粉', 'pizza', '漢堡', '炸雞', '手搖', '珍珠奶茶',
           'food', 'restaurant', 'coffee', 'ramen', 'sushi', 'dessert', 'bakery', 'brunch', 'dining', 'recipe', 'cafe', 'bistro', 'bar',
@@ -379,7 +420,7 @@
       },
       {
         category: '寵物',
-        priority: 80,
+        priority: 82,
         keywords: [
           '貓', '狗', '罐罐', '驅蟲', '獸醫', '主子', '毛孩', 'kitten', 'puppy', '寵物', '貓糧', '貓砂', '貓草', '貓抓板', '主食罐', '副食罐', '凍乾', '貓背包', '外出籠',
           'cat', 'cats', 'dog', 'dogs', 'pet', 'pets', 'vet', 'meow', 'bark', 'feline', 'canine',
@@ -404,13 +445,13 @@
       },
       {
         category: '生活好物',
-        priority: 72,
+        priority: 74,
         keywords: [
-          '開箱', '好物', '平靚正', '收納', '家電', 'amazon', '淘寶', 'ikea', '吸塵機', '抽濕機', '洗衣機', '好用推薦', '穿搭', '服裝', '飾物', '波鞋', '球鞋', '鞋', '背包', '耳機', '喇叭',
-          'unboxing', 'haul', 'gadget', 'gadgets', 'home appliance', 'organizer', 'unisex', 'fashion', 'outfit', 'sneakers', 'shoes', 'headphones',
-          '開封', 'レビュー', 'おすすめ', '家電', '収納', '便利グッズ', 'ユニセックス', 'ファッション', 'コーデ', 'スニーカー', '靴',
-          '언박싱', '리뷰', '추천템', '꿀템', '가전', '수납', '유니섹스', '패션', '운동화', '신발',
-          'รีวิว', 'แกะกล่อง', 'ของใช้', 'เครื่องใช้ไฟฟ้า', 'รองเท้า'
+          '開箱', '好物', '平靚正', '收納', '家電', 'amazon', '淘寶', 'ikea', '吸塵機', '抽濕機', '洗衣機', '好用推薦', '家居', '佈置', '傢俬', '廚房用品', '耳機', '喇叭', '充電器', '尿袋', '行動電源',
+          'unboxing', 'gadget', 'gadgets', 'home appliance', 'organizer', 'headphones', 'speaker', 'charger', 'home decor', 'minimalist',
+          '開封', 'レビュー', 'おすすめ', '家電', '収納', '便利グッズ', 'インテリア', '暮らし',
+          '언박싱', '리뷰', '추천템', '꿀템', '가전', '수납', '인테리어', '자취템',
+          'รีวิว', 'แกะกล่อง', 'ของใช้', 'เครื่องใช้ไฟฟ้า', 'แต่งบ้าน'
         ],
         contextSignals: ['實測', '耐用', '靜音', '無線', '充電', '規格', '型號']
       },
@@ -444,7 +485,7 @@
 
     const SOCIAL_NOISE_TOKENS = new Set([
       'cm', 'dm', 'pm', 'thanks', 'thank', 'thx', 'ty', 'pls', 'plz',
-      'checking', 'check', 'ユニセックス',
+      'checking', 'check',
       'like', 'likes', 'comment', 'comments', 'reply', 'replies', 'share', 'save', 'follow', 'following', 'followers',
       'bio', 'link', 'login', 'log in', 'sign up', 'instagram', 'ig', 'threads', 'facebook', 'fb',
       'the', 'and', 'for', 'with', 'from', 'this', 'that', 'post', 'reel', 'reels', 'shorts', 'video',
@@ -463,7 +504,8 @@
     ]);
 
     let posts = JSON.parse(localStorage.getItem('myunread_posts') || '[]');
-    let categories = JSON.parse(localStorage.getItem('myunread_categories') || '[]');
+    let savedCatsRaw = localStorage.getItem('myunread_categories');
+    let categories = savedCatsRaw ? JSON.parse(savedCatsRaw) : [...DEFAULT_LOCAL_CATEGORIES];
     let appSettings = JSON.parse(localStorage.getItem('myunread_settings') || JSON.stringify({
       theme: 'indigo',
       aiProvider: 'keyword',
@@ -479,7 +521,21 @@
     let urlDebounceTimer = null;
     let alertTimer = null;
 
+    function seedDefaultLocalCategories() {
+      let changed = false;
+      for (const cat of DEFAULT_LOCAL_CATEGORIES) {
+        if (!categories.includes(cat)) {
+          categories.push(cat);
+          changed = true;
+        }
+      }
+      if (changed || !savedCatsRaw) {
+        localStorage.setItem('myunread_categories', JSON.stringify(categories));
+      }
+    }
+
     function init() {
+      seedDefaultLocalCategories();
       applyTheme(appSettings.theme);
       updateAiBadge();
       renderCategoryDatalist();
@@ -835,7 +891,7 @@
         addUnique(specs, sm[1].replace(/\s+/g, ' '));
       }
 
-      const cnProductRegex = /(?:菲林相機|傻瓜機|相機|鏡頭|耳機|喇叭|鍵盤|滑鼠|手機|平板|吸塵機|抽濕機|洗衣機|咖啡機|跑鞋|球鞋|波鞋|外套|衛衣|瑜伽墊|滾筒|筋膜槍|保溫瓶|保溫杯)/g;
+      const cnProductRegex = /(?:菲林相機|傻瓜機|相機|鏡頭|耳機|喇叭|鍵盤|滑鼠|手機|平板|吸塵機|抽濕機|洗衣機|咖啡機|跑鞋|球鞋|波鞋|忍者鞋|外套|衛衣|牛仔褲|闊腳褲|連身裙|手袋|背囊|瑜伽墊|滾筒|筋膜槍|保溫瓶|保溫杯)/g;
       let cm;
       while ((cm = cnProductRegex.exec(cleaned)) !== null) {
         const prod = cleanSeparatorEdges(cm[0]);
@@ -1198,8 +1254,10 @@
       const joined = (nlCategories || []).join(' ').toLowerCase();
       if (!joined) return '';
       if (joined.includes('travel') || joined.includes('tourism') || joined.includes('flights') || joined.includes('hotels')) return '旅遊';
+      if (joined.includes('apparel') || joined.includes('fashion') || joined.includes('clothing') || joined.includes('footwear')) return '時裝';
       if (joined.includes('fitness') || joined.includes('health')) return '運動/拉伸';
-      if (joined.includes('shopping') || joined.includes('apparel') || joined.includes('consumer electronics')) return '購物';
+      if (joined.includes('shopping') || joined.includes('consumer electronics')) return '購物';
+      if (joined.includes('beauty') || joined.includes('personal care')) return '美容/護膚';
       if (joined.includes('food') || joined.includes('dining') || joined.includes('restaurants')) return '美食';
       if (joined.includes('pets')) return '寵物';
       if (joined.includes('camera') || joined.includes('photo') || joined.includes('arts & entertainment')) return '攝影/靈感';
@@ -1214,7 +1272,8 @@
       const lowerText = cleanText.toLowerCase();
       const lowerUrl = (url || '').toLowerCase();
 
-      const hasShopDomain = /(shop|store|mall|amazon|rakuten|shopee|taobao|zara|uniqlo|nike|adidas)/.test(lowerUrl);
+      const hasFashionDomain = /(zara|uniqlo|gu-global|hm\.com|nike|adidas|newbalance|beams|united-arrows|zozo|farfetch|ssense|endclothing|grailed|stockx|goat\.com)/.test(lowerUrl);
+      const hasShopDomain = /(shop|store|mall|amazon|rakuten|shopee|taobao|tmall|jd\.com|hktvmall)/.test(lowerUrl);
       const hasTravelDomain = /(airbnb|booking|agoda|klook|kkday|trip\.com|skyscanner)/.test(lowerUrl);
 
       let bestMatch = null;
@@ -1240,7 +1299,8 @@
         }
 
         let domainBonus = 0;
-        if (rule.category === '購物' && hasShopDomain) domainBonus += 8;
+        if (rule.category === '時裝' && hasFashionDomain) domainBonus += 9;
+        if (rule.category === '購物' && (hasShopDomain || hasFashionDomain)) domainBonus += 7;
         if (rule.category === '旅遊' && hasTravelDomain) domainBonus += 8;
 
         const multiFactorBonus = (kwHits >= 2 ? 5 : 0) + (kwHits > 0 && contextHits > 0 ? 6 : 0);
@@ -1299,7 +1359,7 @@
           const prompt = `你是一個精準的多語言社群收藏提取與多要素分類引擎。請綜合分析網址、內文、語境與規格，完成以下任務：
 1. "product_name"：精準提取內容中出現的具體產品名稱、品牌＋型號（例如 Yashica AF-J2）或核心規格（若無則填 ""，切勿填 cm、thanks、checking、like、comment、follow 等無意義雜字，亦勿把「過的庫存」等狀態字混入產品名）
 2. "title"：生成 18 字以內的精準標題（若有具體產品名或型號請務必放最前面，切勿以「・」開頭，切勿用無意義互動字眼）
-3. "category"：綜合多個要素選出最細緻準確的 2 至 5 字繁體中文分類名稱。優先使用現有分類 [${categories.join(', ')}] 或標準類別如：購物、旅遊、運動/拉伸、美食、寵物、攝影/靈感、生活好物、學習/知識、影視/動漫；若無法判斷請用「未分類」。
+3. "category"：綜合多個要素選出最細緻準確的 2 至 5 字繁體中文分類名稱。優先使用現有分類 [${categories.join(', ')}] 或標準類別如：時裝、購物、美容/護膚、旅遊、運動/拉伸、美食、寵物、攝影/靈感、生活好物、學習/知識、影視/動漫；若無法判斷請用「未分類」。
 
 請嚴格以 JSON 格式回覆，唔好加任何 Markdown 標記：
 {"product_name": "提取的產品名或型號", "title": "生成的簡短標題", "category": "細分精準分類"}
@@ -1495,7 +1555,7 @@
           <div class="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-full">
             <span>#${escapeHtml(cat)} <span class="text-[10px] text-slate-400">(${count})</span></span>
             <button type="button" onclick="deleteCategory('${escapeJsAttr(cat)}')" title="刪除分類"
-              class="text-rose-400 hover:text-rose-300 font-bold leading-none ml-0.5">&times;</button>
+              class="text-rose-400 hover:text-rose-300 font-bold leading-none ml-0.5">×</button>
           </div>
         `;
       }).join('');
@@ -1784,7 +1844,6 @@
           ${mediaBlock}
 
           <div class="${cardPaddingClass}">
-            <!-- 修正卡片頂部：平台與日期第一行，分類標籤獨立一行不重疊 -->
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${p.platform.color}">${p.platform.name}</span>
