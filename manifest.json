@@ -1,0 +1,27 @@
+JSON
+{
+  "name": "MyUnread - 無限社群收藏庫",
+  "short_name": "MyUnread",
+  "description": "跨平台未讀帖文與重點片段個人收藏庫",
+  "start_url": "/myunread/",
+  "scope": "/myunread/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "zh-HK",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Crect x='24' y='24' width='144' height='144' rx='30' fill='%236366f1' fill-opacity='0.22' stroke='%236366f1' stroke-width='4'/%3E%3Cpath d='M56 54h80v90l-40-24-40 24V54z' fill='%23a5b4fc'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Crect x='64' y='64' width='384' height='384' rx='80' fill='%236366f1' fill-opacity='0.22' stroke='%236366f1' stroke-width='10'/%3E%3Cpath d='M150 144h212v240l-106-64-106 64V144z' fill='%23a5b4fc'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
