@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MyUnread" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
   <title>MyUnread - 無限社群收藏庫</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -1950,6 +1952,12 @@
     }
 
     init();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: '/myunread/' }).catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
