@@ -30,7 +30,8 @@
     .border-theme:focus { border-color: var(--theme-primary); }
     .shadow-theme { box-shadow: 0 10px 15px -3px var(--theme-soft); }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-6 { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 
     @keyframes reelMotion {
       0% { transform: scale(1.03) translate3d(0%, 0%, 0); }
@@ -54,7 +55,7 @@
 
     .bento-nine-grid {
       column-count: 2;
-      column-gap: 0.85rem;
+      column-gap: 0.75rem;
     }
     @media (min-width: 768px) {
       .bento-nine-grid {
@@ -67,7 +68,7 @@
       -webkit-column-break-inside: avoid;
       display: inline-block;
       width: 100%;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
     }
   </style>
 </head>
@@ -84,31 +85,32 @@
     </div>
   </div>
 
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
-    <div class="max-w-5xl mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-xl font-bold tracking-tight text-theme">MyUnread</span>
-        <span id="total-count" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0 則</span>
-        <span id="active-ai-badge" class="text-[10px] bg-slate-800/90 border border-slate-700 text-slate-400 px-2 py-0.5 rounded-full">本地規則（未用 API）</span>
+  <!-- 修正手機版頂部排版：不折行、小螢幕自動精簡顯示 -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="text-lg sm:text-xl font-bold tracking-tight text-theme shrink-0">MyUnread</span>
+        <span id="total-count" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">0 則</span>
+        <span id="active-ai-badge" class="hidden sm:inline-block text-[10px] bg-slate-800/90 border border-slate-700 text-slate-400 px-2 py-0.5 rounded-full whitespace-nowrap truncate max-w-[120px]">本地規則</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openShareGuide()" class="text-xs bg-slate-800 hover:bg-slate-700 text-theme px-2.5 py-1.5 rounded-lg transition">
-          📲 iPhone 分享捷徑
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openShareGuide()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-theme px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">
+          📲 分享捷徑
         </button>
-        <button onclick="openSettings()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+        <button onclick="openSettings()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 whitespace-nowrap">
           ⚙️ 設定
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3.5 space-y-3.5">
     
     <div class="flex gap-2">
       <input type="text" id="search-input" oninput="renderPosts()" placeholder="搜尋標題、內容或連結..." 
-        class="flex-1 bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
+        class="flex-1 min-w-0 bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
       <select id="status-filter" onchange="renderPosts()" 
-        class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none">
+        class="bg-slate-800/80 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-slate-200 focus:outline-none shrink-0">
         <option value="all">全部</option>
         <option value="unread" selected>未讀</option>
         <option value="read">已讀</option>
@@ -122,7 +124,7 @@
   </main>
 
   <button onclick="openModal()" 
-    class="fixed bottom-6 right-6 w-14 h-14 bg-theme active:scale-95 text-white rounded-full shadow-theme flex items-center justify-center text-3xl font-light transition z-40">
+    class="fixed bottom-6 right-5 w-14 h-14 bg-theme active:scale-95 text-white rounded-full shadow-theme flex items-center justify-center text-3xl font-light transition z-40">
     +
   </button>
 
@@ -140,9 +142,9 @@
           <li>先將呢份 <code class="text-theme">index.html</code> 放上免費 HTTPS 網址（例如 GitHub Pages 或 Vercel）。</li>
           <li>打開 iPhone 內置「<strong>捷徑</strong>」App → 撳右上角 <strong>+</strong> 建立新捷徑。</li>
           <li>喺捷徑最頂撳名 → 開啟「<strong>在共享工作表中顯示</strong>」→ 接收「<strong>URL</strong>」同「<strong>文字</strong>」。</li>
-          <li>加入動作「<strong>在 Safari 中打開 URL</strong>」：
+          <li>加入「<strong>URL 編碼</strong>」將「捷徑輸入」編碼，再用「<strong>打開 URL</strong>」：
             <div class="mt-1 p-2 rounded-lg bg-slate-950 text-[11px] text-emerald-300 break-all select-all">
-              https://你的網址/?url=【捷徑輸入】&amp;text=【捷徑輸入】
+              https://你的網址/?url=【URL 編碼後的文字】&amp;text=【URL 編碼後的文字】
             </div>
           </li>
         </ol>
@@ -166,8 +168,8 @@
           <label class="block text-xs text-slate-400 mb-1">帖文連結 (URL) *</label>
           <div class="flex gap-2">
             <input type="url" id="post-url" oninput="handleUrlInput()" placeholder="貼上 Threads / IG / FB / YT 連結..." 
-              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
-            <button type="button" onclick="fetchUrlPreview()" class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-theme whitespace-nowrap">
+              class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
+            <button type="button" onclick="fetchUrlPreview()" class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-theme whitespace-nowrap shrink-0">
               🔄 抓取
             </button>
           </div>
@@ -182,7 +184,7 @@
           <div class="p-3 space-y-1">
             <div class="flex items-center justify-between gap-2">
               <div id="preview-status" class="text-[11px] text-theme">正在讀取網頁預覽...</div>
-              <button type="button" id="modal-clip-toggle" onclick="togglePreviewClipMode()" class="hidden text-[10px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2 py-0.5 rounded-md">
+              <button type="button" id="modal-clip-toggle" onclick="togglePreviewClipMode()" class="hidden text-[10px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2 py-0.5 rounded-md whitespace-nowrap">
                 ⏱️ 重點 35s
               </button>
             </div>
@@ -193,16 +195,16 @@
 
         <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="block text-xs text-slate-300 font-medium">🖼️ 手動入圖（選檔、貼圖網址或直接 Ctrl+V）</label>
-            <button type="button" onclick="clearManualImage()" class="text-[11px] text-rose-400 hover:text-rose-300">清除圖片</button>
+            <label class="block text-xs text-slate-300 font-medium">🖼️ 手動入圖（選檔、貼圖網址或貼上）</label>
+            <button type="button" onclick="clearManualImage()" class="text-[11px] text-rose-400 hover:text-rose-300 whitespace-nowrap">清除圖片</button>
           </div>
           <div class="flex gap-2">
-            <label class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-slate-200 cursor-pointer whitespace-nowrap">
+            <label class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-slate-200 cursor-pointer whitespace-nowrap shrink-0">
               📁 揀相片
               <input type="file" accept="image/*" onchange="handleManualImageFile(event)" class="hidden" />
             </label>
             <input type="url" id="manual-image-url" oninput="handleManualImageUrl()" placeholder="或貼上圖片網址 (https://...)" 
-              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none border-theme" />
+              class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none border-theme" />
           </div>
         </div>
 
@@ -213,13 +215,13 @@
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">分類（可揀現有分類或直接打字，留空則多要素綜合自動分類）</label>
+          <label class="block text-xs text-slate-400 mb-1">分類（可揀現有分類或直接打字，留空則自動分類）</label>
           <div class="flex gap-2">
             <input type="text" id="post-category" list="category-datalist" placeholder="揀選或直接打字輸入分類..." 
-              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
+              class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
             <datalist id="category-datalist"></datalist>
             <button type="button" onclick="document.getElementById('post-category').value = ''" 
-              class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-slate-300 whitespace-nowrap">
+              class="bg-slate-800 border border-slate-700 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs text-slate-300 whitespace-nowrap shrink-0">
               自動
             </button>
           </div>
@@ -607,7 +609,7 @@
           ? `start=${startSec}&end=${endSec}&rel=0`
           : `start=${startSec}&rel=0`;
         const toggleBtn = isCard && postId !== null
-          ? `<button type="button" onclick="togglePostClipMode(${postId})" class="bg-black/75 hover:bg-black text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm">${clipOnly ? '⏱️ 重點 35s' : '🎬 完整播'}</button>`
+          ? `<button type="button" onclick="togglePostClipMode(${postId})" class="bg-black/75 hover:bg-black text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm whitespace-nowrap">${clipOnly ? '⏱️ 重點 35s' : '🎬 完整播'}</button>`
           : '';
         return `
           <div class="relative aspect-video w-full bg-black">
@@ -621,7 +623,7 @@
       if (video) {
         const vidId = isCard && postId !== null ? `card-vid-${postId}` : 'modal-preview-vid';
         const toggleBtn = isCard && postId !== null
-          ? `<button type="button" onclick="togglePostClipMode(${postId})" class="bg-black/75 hover:bg-black text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm">${clipOnly ? '⏱️ 重點 35s' : '🎬 完整播'}</button>`
+          ? `<button type="button" onclick="togglePostClipMode(${postId})" class="bg-black/75 hover:bg-black text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm whitespace-nowrap">${clipOnly ? '⏱️ 重點 35s' : '🎬 完整播'}</button>`
           : '';
         return `
           <div class="relative bg-black">
@@ -639,16 +641,16 @@
           ? `background-image: url('${escapeHtml(image).replace(/'/g, "%27")}'); background-size: cover; background-position: center;`
           : `background: radial-gradient(circle at 25% 25%, rgba(99,102,241,0.45), rgba(15,23,42,0.95) 65%), linear-gradient(135deg, #1e1b4b, #0f172a 60%, #311042);`;
         return `
-          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="block relative h-44 w-full overflow-hidden bg-slate-950 group">
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="block relative h-40 sm:h-44 w-full overflow-hidden bg-slate-950 group">
             <div class="absolute inset-0 animate-reel-motion" style="${bgStyle}"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
             <div class="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-reel-sweep pointer-events-none"></div>
-            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/90">
-              <span class="inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
-                動態預覽 · 重點片段
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1 text-[10px] text-white/95">
+              <span class="inline-flex items-center gap-1 bg-black/70 px-2 py-0.5 rounded-full backdrop-blur-sm whitespace-nowrap truncate">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping shrink-0"></span>
+                動態預覽
               </span>
-              <span class="bg-black/65 px-2 py-0.5 rounded-full backdrop-blur-sm group-hover:underline">開原帖睇片 ↗</span>
+              <span class="bg-black/70 px-2 py-0.5 rounded-full backdrop-blur-sm group-hover:underline whitespace-nowrap shrink-0">原帖 ↗</span>
             </div>
           </a>
         `;
@@ -742,14 +744,14 @@
         return;
       }
       const labels = {
-        keyword: '本地規則（未用 API）',
-        nl_api: 'API: Cloud NL',
-        vertex: 'API: Gemini',
-        groq: 'API: Groq',
-        deepseek: 'API: DeepSeek',
-        openai: 'API: 自訂'
+        keyword: '本地規則',
+        nl_api: 'Cloud NL',
+        vertex: 'Gemini',
+        groq: 'Groq',
+        deepseek: 'DeepSeek',
+        openai: '自訂 API'
       };
-      document.getElementById('active-ai-badge').textContent = labels[appSettings.aiProvider] || '本地規則（未用 API）';
+      document.getElementById('active-ai-badge').textContent = labels[appSettings.aiProvider] || '本地規則';
     }
 
     function cleanSeparatorEdges(str) {
@@ -1622,7 +1624,7 @@
         const count = cat === 'ALL' ? posts.length : posts.filter(p => p.category === cat).length;
         return `
           <button onclick="selectCategory('${escapeJsAttr(cat)}')" 
-            class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition shrink-0 ${
               isActive ? 'bg-theme text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
             }">
             ${escapeHtml(label)} (${count})
@@ -1761,8 +1763,8 @@
             : 'line-clamp-2';
 
         const cardPaddingClass = (cleanNoteText.length > 120 || ytId || directVideo)
-          ? 'p-3.5 space-y-2'
-          : 'p-3 space-y-1.5';
+          ? 'p-3 space-y-2'
+          : 'p-2.5 sm:p-3 space-y-1.5';
 
         const mediaBlock = buildMediaMarkup({
           url: p.url,
@@ -1782,15 +1784,18 @@
           ${mediaBlock}
 
           <div class="${cardPaddingClass}">
-            <div class="flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${p.platform.color}">${p.platform.name}</span>
+            <!-- 修正卡片頂部：平台與日期第一行，分類標籤獨立一行不重疊 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${p.platform.color}">${p.platform.name}</span>
+                <span class="text-[10px] text-slate-400 whitespace-nowrap truncate">${p.createdAt}</span>
+              </div>
+              <div>
                 <button type="button" onclick="editPostCategoryPrompt(${p.id})" title="點擊揀選或打字修改分類"
-                  class="bg-slate-900/90 border border-slate-700 hover:border-slate-500 text-theme text-[11px] rounded-lg px-2 py-0.5 truncate transition">
+                  class="max-w-full inline-block bg-slate-900/90 border border-slate-700 hover:border-slate-500 text-theme text-[11px] rounded-lg px-2 py-0.5 truncate transition">
                   #${escapeHtml(p.category)}
                 </button>
               </div>
-              <span class="text-[10px] text-slate-400 shrink-0">${p.createdAt}</span>
             </div>
 
             <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" 
@@ -1804,13 +1809,13 @@
               </p>
             ` : ''}
 
-            <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-[11px]">
-              <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-theme hover:underline font-medium">原帖 ↗</a>
-              <div class="flex items-center gap-2.5">
-                <button onclick="toggleRead(${p.id})" class="${p.isRead ? 'text-slate-400' : 'text-emerald-400 font-medium'}">
+            <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-[11px] gap-1">
+              <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-theme hover:underline font-medium whitespace-nowrap">原帖 ↗</a>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleRead(${p.id})" class="whitespace-nowrap ${p.isRead ? 'text-slate-400' : 'text-emerald-400 font-medium'}">
                   ${p.isRead ? '未讀' : '✓ 已讀'}
                 </button>
-                <button onclick="deletePost(${p.id})" class="text-rose-400/80 hover:text-rose-400">刪除</button>
+                <button onclick="deletePost(${p.id})" class="text-rose-400/80 hover:text-rose-400 whitespace-nowrap">刪除</button>
               </div>
             </div>
           </div>
