@@ -78,7 +78,7 @@
         <div id="api-alert-title" class="text-xs font-bold text-rose-200">API 運作唔到</div>
         <div id="api-alert-msg" class="text-xs text-rose-100/90 mt-0.5 break-words leading-relaxed"></div>
       </div>
-      <button type="button" onclick="hideApiAlert()" class="text-rose-300 hover:text-white text-lg leading-none px-1">&times;</button>
+      <button type="button" onclick="hideApiAlert()" class="text-rose-300 hover:text-white text-lg leading-none px-1">×</button>
     </div>
   </div>
 
@@ -105,7 +105,7 @@
     <div class="relative">
       <input type="search" id="search-input" oninput="handleSearchInput()" placeholder="搜尋標題、內容、分類或連結..." 
         class="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-3.5 pr-9 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none border-theme" />
-      <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-base px-1">&times;</button>
+      <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-base px-1">×</button>
     </div>
 
     <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -124,7 +124,7 @@
     <div class="modal-sheet bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl my-8">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <h2 class="text-base font-semibold text-white">📲 iPhone 撳「分享」送入 MyUnread</h2>
-        <button onclick="closeShareGuide()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeShareGuide()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
@@ -134,7 +134,7 @@
           <li>喺捷徑最頂撳名 → 開啟「<strong>在共享工作表中顯示</strong>」→ 接收「<strong>URL</strong>」同「<strong>文字</strong>」。</li>
           <li>加入「<strong>URL 編碼</strong>」將「捷徑輸入」編碼，再用「<strong>打開 URL</strong>」：
             <div class="mt-1 p-2 rounded-lg bg-slate-950 text-[11px] text-emerald-300 break-all select-all">
-              https://wilsonlee560-lang.github.io/myunread/?url=【URL 編碼後的文字】&amp;text=【URL 編碼後的文字】
+              https://wilsonlee560-lang.github.io/myunread/?url=【URL 編碼後的文字】&text=【URL 編碼後的文字】
             </div>
           </li>
         </ol>
@@ -151,12 +151,15 @@
     <div class="modal-sheet bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl my-8">
       <div class="flex justify-between items-center">
         <h2 class="text-lg font-semibold text-white">收藏新帖文</h2>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">帖文連結 (URL) *</label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block text-xs text-slate-400">帖文連結 (URL) *</label>
+            <span id="detected-platform-pill" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700"></span>
+          </div>
           <div class="flex gap-2">
             <input type="url" id="post-url" oninput="handleUrlInput()" placeholder="貼上 Threads / IG / FB / YT 連結..." 
               class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none border-theme" />
@@ -231,7 +234,7 @@
     <div class="modal-sheet bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-5 shadow-2xl my-8">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <h2 class="text-lg font-semibold text-white">⚙️ 系統設定</h2>
-        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <div class="space-y-2">
@@ -303,6 +306,15 @@
       amber:   { name: '琥珀', primary: '#f59e0b', hover: '#d97706', soft: 'rgba(245, 158, 11, 0.25)', text: '#fcd34d' },
       violet:  { name: '紫羅蘭', primary: '#8b5cf6', hover: '#7c3aed', soft: 'rgba(139, 92, 246, 0.25)', text: '#c4b5fd' },
       slate:   { name: '極簡白', primary: '#64748b', hover: '#475569', soft: 'rgba(100, 116, 139, 0.25)', text: '#e2e8f0' }
+    };
+
+    const PLATFORM_ICONS = {
+      Threads: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.762 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.713-3.017 1.523-.022.487.22.927.681 1.24.513.347 1.236.513 2.02.467 1.132-.061 1.995-.468 2.564-1.21.46-.6.747-1.425.854-2.45a11.88 11.88 0 0 0-2.365-.409Z"/></svg>`,
+      Instagram: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+      Facebook: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14c-.29-.04-1.3-.13-2.47-.13-2.45 0-4.12 1.49-4.12 4.24v2.35H7.43v3.2h2.77V22h3.3Z"/></svg>`,
+      X: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
+      YouTube: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z"/></svg>`,
+      網頁: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19"/></svg>`
     };
 
     const DEFAULT_LOCAL_CATEGORIES = [
@@ -557,6 +569,35 @@
       });
     }
 
+    function getPlatformIcon(name) {
+      return PLATFORM_ICONS[name] || PLATFORM_ICONS['網頁'];
+    }
+
+    function renderPlatformBadge(platformObj, extraClass = '') {
+      const p = platformObj || { name: '網頁', color: 'bg-slate-600 text-white' };
+      return `
+        <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${p.color} ${extraClass}">
+          ${getPlatformIcon(p.name)}
+          <span>${escapeHtml(p.name)}</span>
+        </span>
+      `;
+    }
+
+    function updateDetectedPlatformPill(url) {
+      const pill = document.getElementById('detected-platform-pill');
+      if (!pill) return;
+      const trimmed = (url || '').trim();
+      if (!trimmed) {
+        pill.classList.add('hidden');
+        pill.innerHTML = '';
+        return;
+      }
+      const p = detectPlatform(trimmed);
+      pill.className = `inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${p.color}`;
+      pill.innerHTML = `${getPlatformIcon(p.name)}<span>${escapeHtml(p.name)}</span>`;
+      pill.classList.remove('hidden');
+    }
+
     function handleSearchInput() {
       const val = document.getElementById('search-input').value;
       document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
@@ -671,6 +712,7 @@
     function buildMediaMarkup({ url, image, video, ytId, clipStart = 10, clipEnd = 45, clipOnly = true, isCard = false, postId = null }) {
       const startSec = Number.isFinite(clipStart) ? clipStart : 10;
       const endSec = Number.isFinite(clipEnd) ? clipEnd : startSec + 35;
+      const plat = detectPlatform(url);
 
       if (ytId) {
         const params = clipOnly
@@ -712,7 +754,7 @@
               class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent pointer-events-none"></div>
             <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1 text-[10px] text-white/95">
-              <span class="bg-black/70 px-2 py-0.5 rounded-full whitespace-nowrap">預覽圖</span>
+              <span class="inline-flex items-center gap-1 bg-black/70 px-2 py-0.5 rounded-full whitespace-nowrap">${getPlatformIcon(plat.name)}<span>預覽圖</span></span>
               <span class="bg-black/70 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">原帖 ↗</span>
             </div>
           </a>
@@ -727,8 +769,8 @@
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
             <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1 text-[10px] text-white/95">
               <span class="inline-flex items-center gap-1.5 bg-black/70 px-2 py-0.5 rounded-full whitespace-nowrap truncate">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
-                動態預覽
+                ${getPlatformIcon(plat.name)}
+                <span>動態預覽</span>
               </span>
               <span class="bg-black/70 px-2 py-0.5 rounded-full group-hover:underline whitespace-nowrap shrink-0">原帖 ↗</span>
             </div>
@@ -1094,8 +1136,9 @@
     }
 
     function handleUrlInput() {
-      checkDuplicateLive();
       const url = document.getElementById('post-url').value.trim();
+      updateDetectedPlatformPill(url);
+      checkDuplicateLive();
       const clipStart = extractTimeSeconds(url);
       currentFetchedMeta.ytId = extractYouTubeId(url);
       currentFetchedMeta.video = isDirectVideoUrl(url) ? url : '';
@@ -1111,6 +1154,7 @@
 
     async function fetchUrlPreview() {
       const url = document.getElementById('post-url').value.trim();
+      updateDetectedPlatformPill(url);
       if (!url || !url.startsWith('http')) return;
 
       const box = document.getElementById('modal-preview-box');
@@ -1579,7 +1623,7 @@
           <div class="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-full">
             <span>#${escapeHtml(cat)} <span class="text-[10px] text-slate-400">(${count})</span></span>
             <button type="button" onclick="deleteCategory('${escapeJsAttr(cat)}')" title="刪除分類"
-              class="text-rose-400 hover:text-rose-300 font-bold leading-none ml-0.5">&times;</button>
+              class="text-rose-400 hover:text-rose-300 font-bold leading-none ml-0.5">×</button>
           </div>
         `;
       }).join('');
@@ -1668,6 +1712,7 @@
 
       if (cleanUrl) {
         document.getElementById('post-url').value = cleanUrl;
+        updateDetectedPlatformPill(cleanUrl);
       }
       if (autoNote) {
         document.getElementById('post-note').value = autoNote;
@@ -1680,12 +1725,12 @@
     }
 
     function detectPlatform(url) {
-      const u = url.toLowerCase();
-      if (u.includes('threads.net') || u.includes('threads.com')) return { name: 'Threads', color: 'bg-neutral-700 text-white' };
-      if (u.includes('instagram.com')) return { name: 'Instagram', color: 'bg-pink-600/80 text-white' };
-      if (u.includes('facebook.com') || u.includes('fb.watch')) return { name: 'Facebook', color: 'bg-blue-600/80 text-white' };
+      const u = (url || '').toLowerCase();
+      if (u.includes('threads.net') || u.includes('threads.com')) return { name: 'Threads', color: 'bg-neutral-800 text-white border border-neutral-600/70' };
+      if (u.includes('instagram.com')) return { name: 'Instagram', color: 'bg-pink-600/85 text-white' };
+      if (u.includes('facebook.com') || u.includes('fb.watch')) return { name: 'Facebook', color: 'bg-blue-600/85 text-white' };
       if (u.includes('x.com') || u.includes('twitter.com')) return { name: 'X', color: 'bg-slate-700 text-white' };
-      if (u.includes('youtube.com') || u.includes('youtu.be')) return { name: 'YouTube', color: 'bg-red-600/80 text-white' };
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return { name: 'YouTube', color: 'bg-red-600/85 text-white' };
       return { name: '網頁', color: 'bg-slate-600 text-white' };
     }
 
@@ -1815,7 +1860,8 @@
         if (!search) return true;
         const titleStr = (p.title || '').toLowerCase();
         const noteStr = (p.note || '').toLowerCase();
-        return titleStr.includes(search) || noteStr.includes(search) || p.url.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
+        const platName = (p.platform?.name || '').toLowerCase();
+        return titleStr.includes(search) || noteStr.includes(search) || p.url.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || platName.includes(search);
       });
 
       if (filtered.length === 0) {
@@ -1824,7 +1870,8 @@
       }
 
       list.innerHTML = filtered.map(p => {
-        const displayTitle = cleanSeparatorEdges(p.title) || `${p.platform?.name || '網頁'} 帖文`;
+        const platObj = p.platform?.name ? p.platform : detectPlatform(p.url);
+        const displayTitle = cleanSeparatorEdges(p.title) || `${platObj.name} 帖文`;
         const cleanNoteText = p.note && cleanSeparatorEdges(p.note) !== displayTitle && p.note !== p.url && !isNoiseToken(p.note)
           ? cleanSeparatorEdges(p.note)
           : '';
@@ -1862,7 +1909,7 @@
           <div class="${cardPaddingClass}">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${p.platform.color}">${p.platform.name}</span>
+                ${renderPlatformBadge(platObj)}
                 <span class="text-[10px] text-slate-400 whitespace-nowrap truncate">${p.createdAt}</span>
               </div>
               <div>
@@ -1885,7 +1932,10 @@
             ` : ''}
 
             <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-[11px] gap-1">
-              <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-theme hover:underline font-medium whitespace-nowrap">原帖 ↗</a>
+              <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-theme hover:underline font-medium whitespace-nowrap">
+                ${getPlatformIcon(platObj.name)}
+                <span>原帖 ↗</span>
+              </a>
               <button onclick="deletePost(${p.id})" class="text-rose-400/85 hover:text-rose-400 whitespace-nowrap">刪除</button>
             </div>
           </div>
@@ -1897,6 +1947,7 @@
       const modal = document.getElementById('add-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      updateDetectedPlatformPill(document.getElementById('post-url').value);
       checkDuplicateLive();
     }
 
@@ -1908,6 +1959,7 @@
       document.getElementById('post-note').value = '';
       document.getElementById('post-category').value = '';
       document.getElementById('manual-image-url').value = '';
+      updateDetectedPlatformPill('');
       manualImageData = '';
       previewClipOnly = true;
       document.getElementById('duplicate-warning-banner').classList.add('hidden');
