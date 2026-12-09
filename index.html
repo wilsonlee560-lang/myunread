@@ -322,6 +322,8 @@
       '購物',
       '美食',
       '旅遊',
+      '遊戲',
+      '電影',
       '運動/拉伸',
       '攝影/靈感',
       '寵物',
@@ -374,6 +376,31 @@
           'แฟชั่น', 'แต่งตัว', 'เสื้อผ้า', 'เสื้อ', 'กางเกง', 'กระโปรง', 'เดรส', 'รองเท้า', 'รองเท้าผ้าใบ', 'กระเป๋า'
         ],
         contextSignals: ['版型', '剪裁', '布料', '材質', '顯瘦', '百搭', '尺碼', '碼數', 's碼', 'm碼', 'l碼', 'xl', '上身', '實穿', '配色', 'outfit', 'ootd']
+      },
+      {
+        category: '遊戲',
+        priority: 96,
+        keywords: [
+          '遊戲', '打機', '電玩', '手遊', '網遊', '單機', 'steam', 'ps5', 'playstation', 'xbox', 'nintendo', 'switch', 'vr',
+          '副本', 'boss', '抽卡', '課金', '角色', '技能', '裝備', '傳奇', '賽季', '公會', '組隊', '排位', 'fps', 'rpg', 'mmo', 'moba', 'gacha', 'speedrun', 'dlc', 'patch', '更新檔', '測試服',
+          'game', 'gaming', 'gamer', 'gameplay', 'walkthrough', 'quest', 'guild', 'raid', 'skin', 'build', 'esports',
+          'ゲーム', 'ゲーマー', '実況', 'プレイ動画', '攻略', 'ガチャ', '課金', 'スイッチ', 'プレステ', 'クエスト', 'ボス',
+          '게임', '게이머', '공략', '가챠', '과금', '스위치', '플레이스테이션', '스팀', '보스', '레이드', '스킨',
+          'เกม', 'เล่นเกม', 'แคสต์เกม', 'ไกด์เกม', 'กาชา', 'สกิน'
+        ],
+        contextSignals: ['通關', '刷裝', '配裝', '幀數', 'fps', '手掣', '搖桿', '賽季', '等級', '伺服器']
+      },
+      {
+        category: '電影',
+        priority: 94,
+        keywords: [
+          '電影', '院線', '戲院', '睇戲', '影評', '電影推薦', '必睇電影', '電影結局', '預告片', '電影預告', '票房', '奧斯卡', '金像獎', '金馬獎', '坎城', '威尼斯', 'imax', '4dx', '微電影', '紀錄片',
+          'movie', 'movies', 'cinema', 'film review', 'movie review', 'box office', 'trailer', 'official trailer', 'oscar', 'oscars',
+          '映画', '劇場版', '映画館', '映画レビュー', '予告編', '興行収入', '監督', '主演', '公開日',
+          '영화', '개봉', '극장', '영화리뷰', '예고편', '박스오피스', '감독', '주연', '결말',
+          'หนัง', 'ภาพยนตร์', 'โรงหนัง', 'รีวิวหนัง', 'ตัวอย่างหนัง', 'รายได้หนัง'
+        ],
+        contextSignals: ['片長', '彩蛋', '二刷', '劇情', '上映', '導演', '主演', '劇透', '結局']
       },
       {
         category: '運動/拉伸',
@@ -476,13 +503,13 @@
         category: '影視/動漫',
         priority: 70,
         keywords: [
-          '電影', '劇集', '動漫', '動畫', 'netflix', '影評', '結局', '角色', '音樂', '歌單', '演唱會', '漫畫', '聲優', '新番', '票房',
-          'movie', 'movies', 'film', 'series', 'anime', 'manga', 'music', 'song', 'concert', 'review', 'ost', 'trailer',
-          '映画', 'アニメ', 'ドラマ', '音楽', '曲', 'ライブ', '感想', '考察', '漫画', '声優',
-          '영화', '애니', '드라마', '음악', '노래', '콘서트', '리뷰', '웹툰',
-          'หนัง', 'ซีรีส์', 'อนิเมะ', 'เพลง', 'คอนเสิร์ต', 'รีวิวหนัง'
+          '劇集', '動漫', '動畫', 'netflix', '結局', '角色', '音樂', '歌單', '演唱會', '漫畫', '聲優', '新番',
+          'series', 'anime', 'manga', 'music', 'song', 'concert', 'ost',
+          'アニメ', 'ドラマ', '音楽', '曲', 'ライブ', '感想', '考察', '漫画', '声優',
+          '애니', '드라마', '음악', '노래', '콘서트', '웹툰',
+          'ซีรีส์', 'อนิเมะ', 'เพลง', 'คอนเสิร์ต'
         ],
-        contextSignals: ['第1季', '第2季', 'season', 'ep', 'episode', '導演', '主演', '劇透']
+        contextSignals: ['第1季', '第2季', 'season', 'ep', 'episode']
       }
     ];
 
@@ -1323,15 +1350,17 @@
       if (!joined) return '';
       if (joined.includes('travel') || joined.includes('tourism') || joined.includes('flights') || joined.includes('hotels')) return '旅遊';
       if (joined.includes('apparel') || joined.includes('fashion') || joined.includes('clothing') || joined.includes('footwear')) return '時裝';
+      if (joined.includes('games') || joined.includes('video games')) return '遊戲';
+      if (joined.includes('movies')) return '電影';
       if (joined.includes('fitness') || joined.includes('health')) return '運動/拉伸';
       if (joined.includes('shopping') || joined.includes('consumer electronics')) return '購物';
       if (joined.includes('beauty') || joined.includes('personal care')) return '美容/護膚';
       if (joined.includes('food') || joined.includes('dining') || joined.includes('restaurants')) return '美食';
       if (joined.includes('pets')) return '寵物';
-      if (joined.includes('camera') || joined.includes('photo') || joined.includes('arts & entertainment')) return '攝影/靈感';
+      if (joined.includes('camera') || joined.includes('photo')) return '攝影/靈感';
       if (joined.includes('home & garden')) return '生活好物';
       if (joined.includes('education') || joined.includes('science') || joined.includes('finance') || joined.includes('books')) return '學習/知識';
-      if (joined.includes('movies') || joined.includes('music') || joined.includes('tv')) return '影視/動漫';
+      if (joined.includes('music') || joined.includes('tv') || joined.includes('arts & entertainment')) return '影視/動漫';
       return '';
     }
 
@@ -1343,6 +1372,8 @@
       const hasFashionDomain = /(zara|uniqlo|gu-global|hm\.com|nike|adidas|newbalance|beams|united-arrows|zozo|farfetch|ssense|endclothing|grailed|stockx|goat\.com)/.test(lowerUrl);
       const hasShopDomain = /(shop|store|mall|amazon|rakuten|shopee|taobao|tmall|jd\.com|hktvmall)/.test(lowerUrl);
       const hasTravelDomain = /(airbnb|booking|agoda|klook|kkday|trip\.com|skyscanner)/.test(lowerUrl);
+      const hasGameDomain = /(store\.steampowered\.com|steamcommunity\.com|playstation\.com|xbox\.com|nintendo\.)/.test(lowerUrl);
+      const hasMovieDomain = /(imdb\.com|rottentomatoes\.com|letterboxd\.com)/.test(lowerUrl);
 
       let bestMatch = null;
 
@@ -1370,6 +1401,8 @@
         if (rule.category === '時裝' && hasFashionDomain) domainBonus += 9;
         if (rule.category === '購物' && (hasShopDomain || hasFashionDomain)) domainBonus += 7;
         if (rule.category === '旅遊' && hasTravelDomain) domainBonus += 8;
+        if (rule.category === '遊戲' && hasGameDomain) domainBonus += 9;
+        if (rule.category === '電影' && hasMovieDomain) domainBonus += 8;
 
         const multiFactorBonus = (kwHits >= 2 ? 5 : 0) + (kwHits > 0 && contextHits > 0 ? 6 : 0);
         const totalScore = kwScore + contextHits * 2.5 + multiFactorBonus + domainBonus;
@@ -1427,7 +1460,7 @@
           const prompt = `你是一個精準的多語言社群收藏提取與多要素分類引擎。請綜合分析網址、內文、語境與規格，完成以下任務：
 1. "product_name"：精準提取內容中出現的具體產品名稱、品牌＋型號（例如 Yashica AF-J2）或核心規格（若無則填 ""，切勿填 cm、thanks、checking、like、comment、follow 等無意義雜字，亦勿把「過的庫存」等狀態字混入產品名）
 2. "title"：生成 18 字以內的精準標題（若有具體產品名或型號請務必放最前面，切勿以「・」開頭，切勿用無意義互動字眼）
-3. "category"：綜合多個要素選出最細緻準確的 2 至 5 字繁體中文分類名稱。優先使用現有分類 [${categories.join(', ')}] 或標準類別如：時裝、購物、美容/護膚、旅遊、運動/拉伸、美食、寵物、攝影/靈感、生活好物、學習/知識、影視/動漫；若無法判斷請用「未分類」。
+3. "category"：綜合多個要素選出最細緻準確的 2 至 5 字繁體中文分類名稱。優先使用現有分類 [${categories.join(', ')}] 或標準類別如：時裝、購物、美容/護膚、旅遊、遊戲、電影、運動/拉伸、美食、寵物、攝影/靈感、生活好物、學習/知識、影視/動漫；若無法判斷請用「未分類」。
 
 請嚴格以 JSON 格式回覆，唔好加任何 Markdown 標記：
 {"product_name": "提取的產品名或型號", "title": "生成的簡短標題", "category": "細分精準分類"}
